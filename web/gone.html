@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2ea">
+  <title>Paste gone - Idle Paste</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <main class="flow-page gone-page">
+    <header class="topline">
+      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot">.</span></a>
+      <p class="top-note">temporary text, honestly temporary</p>
+    </header>
+
+    <section class="tombstone">
+      <p class="state state-gone"><span class="dot dot-gone" aria-hidden="true"></span><span>gone{{if eq .State "expired"}} / expired{{else if eq .State "burnt"}} / burned{{end}}</span></p>
+      <h1>Nothing left to read.</h1>
+      <p>{{.Reason}}</p>
+      <a class="create-button" href="/">Make another paste</a>
+    </section>
+
+    <footer class="footer">
+      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot" aria-hidden="true">.</span></a>
+      <span>temporary by design / <a href="/self-host">/self-host</a></span>
+    </footer>
+  </main>
+</body>
+</html>
