@@ -141,7 +141,7 @@ func (s *server) linkPaste(w http.ResponseWriter, r *http.Request) {
 		s.render(w, "gone.html", pageData{
 			ID:     id,
 			State:  "gone",
-			Reason: "This link never existed, or its tombstone has passed.",
+			Reason: "this id never existed, or its 30-day stub already aged out and was deleted — either way there is no paste behind it. check the link for a truncated character.",
 		})
 		return
 	}
@@ -165,7 +165,7 @@ func (s *server) readPaste(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	view, err := s.store.open(id)
 	if errors.Is(err, errPasteNotFound) {
-		view = pasteView{ID: id, State: "gone", Reason: "This link never existed, or its tombstone has passed."}
+		view = pasteView{ID: id, State: "gone", Reason: "this id never existed, or its 30-day stub already aged out and was deleted — either way there is no paste behind it. check the link for a truncated character."}
 		s.render(w, "gone.html", pageData{ID: view.ID, State: view.State, Reason: view.Reason})
 		return
 	}
