@@ -1,0 +1,249 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"io"
+	"io/fs"
+	"log"
+	"net/http"
+	"strings"
+	"time"
+)
+
+const maxPasteBytes = 100_000
+
+var allowedTTLs = map[int]time.Duration{
+	300:   5 * time.Minute,
+	3600:  time.Hour,
+	86400: 24 * time.Hour,
+}
+
+type server struct {
+	store     *store
+	templates *template.Template
+}
+
+type createRequest struct {
+	Body          string `json:"body"`
+	TTLSeconds    int    `json:"ttl_seconds"`
+	BurnAfterRead bool   `json:"burn_after_read"`
+}
+
+type pageData struct {
+	ID        string
+	Body      string
+	State     string
+	Reason    string
+	ShareURL  string
+	ExpiresAt string
+	Remaining string
+	Burn      bool
+}
+
+func newHandler(pastes *store, files fs.FS) (http.Handler, error) {
+	templates, err := template.New("").Funcs(template.FuncMap{
+		"remaining": formatRemaining,
+	}).ParseFS(files, "web/*.html")
+	if err != nil {
+		return nil, fmt.Errorf("parse page templates: %w", err)
+	}
+	assets, err := fs.Sub(files, "web/assets")
+	if err != nil {
+		return nil, fmt.Errorf("open web assets: %w", err)
+	}
+	app := &server{store: pastes, templates: templates}
+
+	mux := http.NewServeMux()
+	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(assets))))
+	mux.HandleFunc("GET /", app.landing)
+	mux.HandleFunc("GET /self-host", app.selfHost)
+	mux.HandleFunc("GET /l/{id}", app.linkPaste)
+	mux.HandleFunc("GET /p/{id}", app.readPaste)
+	mux.HandleFunc("POST /api/pastes", app.createPaste)
+	mux.HandleFunc("POST /api/pastes/{id}/heartbeat", app.heartbeat)
+	return securityHeaders(mux), nil
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *server) landing(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+	s.render(w, "index.html", pageData{})
+}
+
+func (s *server) selfHost(w http.ResponseWriter, _ *http.Request) {
+	s.render(w, "self-host.html", pageData{})
+}
+
+func (s *server) createPaste(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxPasteBytes*6+1024)
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	var request createRequest
+	if err := decoder.Decode(&request); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			writeError(w, "paste must be 100 KB or smaller", http.StatusRequestEntityTooLarge)
+			return
+		}
+		writeError(w, "send a valid paste request", http.StatusBadRequest)
+		return
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+		writeError(w, "send one paste request", http.StatusBadRequest)
+		return
+	}
+	if strings.TrimSpace(request.Body) == "" {
+		writeError(w, "paste something first", http.StatusBadRequest)
+		return
+	}
+	if len(request.Body) > maxPasteBytes {
+		writeError(w, "paste must be 100 KB or smaller", http.StatusRequestEntityTooLarge)
+		return
+	}
+	ttl, ok := allowedTTLs[request.TTLSeconds]
+	if !ok {
+		writeError(w, "choose an expiry of 5 minutes, 1 hour, or 1 day", http.StatusBadRequest)
+		return
+	}
+	id, err := s.store.create(request.Body, ttl, request.BurnAfterRead)
+	if err != nil {
+		log.Printf("create paste: %v", err)
+		writeError(w, "could not save the paste", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	if err := json.NewEncoder(w).Encode(map[string]string{"url": "/l/" + id}); err != nil {
+		log.Printf("write create response: %v", err)
+	}
+}
+
+func (s *server) linkPaste(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	view, err := s.store.link(id)
+	if errors.Is(err, errPasteNotFound) {
+		s.render(w, "gone.html", pageData{
+			ID:     id,
+			State:  "gone",
+			Reason: "This link never existed, or its tombstone has passed.",
+		})
+		return
+	}
+	if err != nil {
+		log.Printf("look up paste link %s: %v", id, err)
+		http.Error(w, "could not open this link", http.StatusInternalServerError)
+		return
+	}
+	if view.State == "expired" || view.State == "burnt" {
+		s.render(w, "gone.html", pageData{ID: id, State: view.State, Reason: view.Reason})
+		return
+	}
+	s.render(w, "link.html", pageData{
+		ID:       id,
+		ShareURL: "/p/" + id,
+		Burn:     view.Burn,
+	})
+}
+
+func (s *server) readPaste(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	view, err := s.store.open(id)
+	if errors.Is(err, errPasteNotFound) {
+		view = pasteView{ID: id, State: "gone", Reason: "This link never existed, or its tombstone has passed."}
+		s.render(w, "gone.html", pageData{ID: view.ID, State: view.State, Reason: view.Reason})
+		return
+	}
+	if err != nil {
+		log.Printf("open paste %s: %v", id, err)
+		http.Error(w, "could not open this paste", http.StatusInternalServerError)
+		return
+	}
+	if view.State == "expired" || view.State == "burnt" {
+		s.render(w, "gone.html", pageData{ID: id, State: view.State, Reason: view.Reason})
+		return
+	}
+	s.render(w, "read.html", pageData{
+		ID:        id,
+		Body:      view.Body,
+		State:     view.State,
+		ExpiresAt: view.ExpiresAt.Format(time.RFC3339),
+		Remaining: formatRemaining(time.Until(view.ExpiresAt)),
+		Burn:      view.Burn,
+	})
+}
+
+func (s *server) heartbeat(w http.ResponseWriter, r *http.Request) {
+	expiresAt, err := s.store.heartbeat(r.PathValue("id"))
+	if errors.Is(err, errPasteNotFound) {
+		writeError(w, "paste not found", http.StatusNotFound)
+		return
+	}
+	if errors.Is(err, errPasteGone) {
+		writeError(w, "this paste is gone", http.StatusGone)
+		return
+	}
+	if err != nil {
+		log.Printf("refresh paste: %v", err)
+		writeError(w, "could not refresh paste", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(map[string]string{"expires_at": expiresAt.Format(time.RFC3339)}); err != nil {
+		log.Printf("write heartbeat response: %v", err)
+	}
+}
+
+func (s *server) render(w http.ResponseWriter, name string, data pageData) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if err := s.templates.ExecuteTemplate(w, name, data); err != nil {
+		log.Printf("render %s: %v", name, err)
+		http.Error(w, "could not render page", http.StatusInternalServerError)
+	}
+}
+
+func writeError(w http.ResponseWriter, message string, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(map[string]string{"error": message}); err != nil {
+		log.Printf("write API error: %v", err)
+	}
+}
+
+func formatRemaining(duration time.Duration) string {
+	if duration < time.Second {
+		return "less than a minute"
+	}
+	minutes := int(duration.Round(time.Minute) / time.Minute)
+	if minutes < 1 {
+		minutes = 1
+	}
+	switch {
+	case minutes < 60:
+		return fmt.Sprintf("%dm", minutes)
+	case minutes < 24*60:
+		hours := minutes / 60
+		if minutes%60 >= 30 {
+			hours++
+		}
+		return fmt.Sprintf("%dh", hours)
+	default:
+		return "1d"
+	}
+}
