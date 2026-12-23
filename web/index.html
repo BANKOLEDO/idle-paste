@@ -3,26 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141311">
+  <meta name="theme-color" content="#000000">
   <title>idle paste — a pastebin that dies when you stop looking</title>
-  <meta name="description" content="A pastebin whose expiry clock resets on every read, and runs down only while nobody is looking.">
+  <meta name="description" content="A pastebin whose clock only runs while nobody's looking. Every read resets it.">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/create.js" defer></script>
+  <script src="/assets/idle.js" defer></script>
 </head>
 <body>
   <main class="page">
     <header class="mast">
       <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <p class="mast-note">for text you don't need tomorrow</p>
+      <div class="mast-right">
+        <span class="mast-status"><i class="pulse" aria-hidden="true"></i><span id="mast-state">watching</span></span>
+        <a class="pill-link" href="/self-host">self-host</a>
+      </div>
     </header>
 
     <section class="hero" aria-labelledby="headline">
-      <p class="lede" id="headline">a pastebin that dies when you stop looking.</p>
+      <p class="announce"><span class="announce-dot" aria-hidden="true"></span>one binary · no accounts · no analytics</p>
+      <h1 id="headline">a pastebin that <em>dies</em><br>when you stop looking.</h1>
 
-      <form id="create-form" class="box">
+      <form id="create-form" class="composer">
         <label class="sr-only" for="paste-body">Paste text</label>
         <textarea id="paste-body" name="body" maxlength="100000" placeholder="paste something…" required spellcheck="false"></textarea>
+
+        <div class="idle" id="idle-demo" data-phase="watched">
+          <div class="idle-top">
+            <span class="idle-state" id="idle-state" aria-live="polite">watched</span>
+            <span class="idle-count" id="idle-count">8.0s</span>
+          </div>
+          <div class="idle-track"><span class="idle-fill" id="idle-fill"></span></div>
+          <p class="idle-preview" id="idle-preview">a secret for someone, not for forever</p>
+        </div>
 
         <div class="controls">
           <fieldset class="ttl" aria-label="Idle window before it expires unread">
@@ -34,47 +49,55 @@
 
           <label class="burn">
             <input id="burn-after-read" type="checkbox" name="burn_after_read">
+            <span class="switch" aria-hidden="true"></span>
             <span>burn after one read</span>
           </label>
 
-          <button class="action" type="submit">[ create link ]</button>
+          <button class="action" type="submit">create link</button>
         </div>
         <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
       </form>
     </section>
 
-    <section class="demo" aria-label="How idle expiry works">
-      <div class="states">
-        <p class="state-row demo-card">
-          <img class="avatar" src="/assets/avatars/live.svg" alt="" width="88" height="88" loading="lazy">
-          <span class="st-live">● live</span>
-          <span class="meta">created 1m ago, never opened</span>
-          <span class="when">expires in 59m</span>
-        </p>
-        <p class="state-row demo-card">
-          <img class="avatar" src="/assets/avatars/watched.svg" alt="" width="88" height="88" loading="lazy">
-          <span class="st-watched">● watched</span>
-          <span class="meta">last read 19m ago — clock reset then, ran down since</span>
-          <span class="when">expires in 41m</span>
-        </p>
-        <p class="state-row demo-card">
-          <img class="avatar avatar-gone" src="/assets/avatars/gone.svg" alt="" width="88" height="88" loading="lazy">
-          <span class="st-gone">● gone</span>
-          <span class="meta">nobody came back for it</span>
-          <span class="when">expired 12m ago — body wiped, stub kept 30d</span>
-        </p>
-      </div>
-      <p class="rule"><strong>the clock only runs while nobody's looking.</strong> every read resets it to the full window — a tab left open keeps a paste alive, one you never opened quietly vanishes. no cron cleanup, no "your paste expired" email a week later.</p>
+    <section class="states" aria-label="What each state looks like">
+      <article class="card" data-card="live">
+        <img class="doodle" src="/assets/doodles/live.svg" alt="" width="110" height="110" loading="lazy">
+        <span class="card-body">
+          <span class="card-state">live</span>
+          <span class="card-note">created, never opened</span>
+          <span class="card-time">expires in 59m</span>
+        </span>
+      </article>
+      <article class="card" data-card="watched">
+        <img class="doodle" src="/assets/doodles/watched.svg" alt="" width="110" height="110" loading="lazy">
+        <span class="card-body">
+          <span class="card-state">watched</span>
+          <span class="card-note">read once, clock reset</span>
+          <span class="card-time">expires in 41m</span>
+        </span>
+      </article>
+      <article class="card" data-card="gone">
+        <img class="doodle" src="/assets/doodles/gone.svg" alt="" width="110" height="110" loading="lazy">
+        <span class="card-body">
+          <span class="card-state">gone</span>
+          <span class="card-note">body wiped, stub remains</span>
+          <span class="card-time">expired 12m ago</span>
+        </span>
+      </article>
     </section>
 
-    <section class="why" aria-label="Why this exists">
-      <p><strong>idle expiry, not wall-clock —</strong> fixed timers kill a paste at the hour even while you're still reading it, mid-conversation. this one waits until you actually stop.</p>
-      <p><strong>burn mode —</strong> the first opener sees the text, then the body is wiped from the database. for the api key you're about to paste into chat.</p>
-      <p><strong>honest death —</strong> a dead link says which death it was: expired unread, or burned after one read. a bare 404 would leave you guessing.</p>
+    <section class="below">
+      <p class="rule"><strong>the clock only runs while nobody's looking.</strong> every read resets it. a link you forgot about quietly disappears — no cron, no cleanup, no "your paste expired" surprise.</p>
+
+      <section class="why" aria-label="Why this exists">
+        <p><strong>idle expiry, not wall-clock</strong> — timers kill your paste mid-conversation. this one waits until you're done.</p>
+        <p><strong>burn mode</strong> — one read, then it's gone. for keys, tokens, passwords.</p>
+        <p><strong>honest death</strong> — dead links say how they died. no bare 404s.</p>
+      </section>
     </section>
 
     <footer class="foot">
-      <p>open source · no accounts · no analytics · one binary — the only record kept is the paste itself, and only until it dies</p>
+      <p>open source · no accounts · no analytics · runs on one binary</p>
       <nav aria-label="Footer">
         <a href="/self-host">/self-host</a>
       </nav>
