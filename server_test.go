@@ -18,7 +18,7 @@ func TestLandingAndPasteFlow(t *testing.T) {
 
 	landing := httptest.NewRecorder()
 	handler.ServeHTTP(landing, httptest.NewRequest(http.MethodGet, "/", nil))
-	if landing.Code != http.StatusOK || !strings.Contains(landing.Body.String(), "A pastebin that dies") {
+	if landing.Code != http.StatusOK || !strings.Contains(landing.Body.String(), "a pastebin that dies") {
 		t.Fatalf("landing response = %d, want the functional paste page", landing.Code)
 	}
 
@@ -46,7 +46,7 @@ func TestLandingAndPasteFlow(t *testing.T) {
 
 	link := httptest.NewRecorder()
 	handler.ServeHTTP(link, httptest.NewRequest(http.MethodGet, result.URL, nil))
-	if link.Code != http.StatusOK || !strings.Contains(link.Body.String(), "Copy link") {
+	if link.Code != http.StatusOK || !strings.Contains(link.Body.String(), "copy link") {
 		t.Fatalf("link response = %d: %s", link.Code, link.Body.String())
 	}
 
@@ -90,7 +90,7 @@ func TestLinkScreenDoesNotConsumeBurnPaste(t *testing.T) {
 
 	link := httptest.NewRecorder()
 	handler.ServeHTTP(link, httptest.NewRequest(http.MethodGet, result.URL, nil))
-	if !strings.Contains(link.Body.String(), "Opening the link shows it once") {
+	if !strings.Contains(link.Body.String(), "first opener sees it once") {
 		t.Fatalf("link page does not explain burn mode: %s", link.Body.String())
 	}
 	var expiresAfter int64
