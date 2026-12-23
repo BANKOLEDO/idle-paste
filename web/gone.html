@@ -16,6 +16,7 @@
     </header>
 
     <section class="tombstone">
+      <img class="avatar avatar-gone avatar-xl" src="/assets/avatars/gone.svg" alt="" width="124" height="124">
       <p class="state-label"><span class="st-gone">● gone</span>{{if eq .State "expired"}} <span style="color:var(--muted)">— expired unread</span>{{else if eq .State "burnt"}} <span style="color:var(--muted)">— burned after one read</span>{{else}} <span style="color:var(--muted)">— there's nothing behind this link</span>{{end}}</p>
       {{if eq .State "expired"}}
         <h1>nobody came back, so it expired.</h1>
