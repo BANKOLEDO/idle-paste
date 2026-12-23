@@ -3,42 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f2ea">
-  <title>Link ready - Idle Paste</title>
+  <meta name="theme-color" content="#141311">
+  <title>link ready — idle paste</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/link.js" defer></script>
 </head>
 <body>
   <main class="flow-page link-page">
     <header class="topline">
-      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot" aria-hidden="true">.</span></a>
-      <p class="top-note">temporary text / no account</p>
+      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
+      <p class="top-note">created — now send it somewhere</p>
     </header>
 
     <section class="flow-content">
-      <p class="kicker">link ready <span>/ share it somewhere</span></p>
-      <h1>It stays here until<br>you're done with it.</h1>
+      <p class="kicker">link ready<span> — nobody has opened it yet</span></p>
+      <h1>send this somewhere someone can open it. the clock is already running.</h1>
 
       <div class="share-line">
-        <code id="share-url" data-path="{{.ShareURL}}">loading link...</code>
-        <button id="copy-link" class="text-button" type="button">Copy link</button>
+        <code id="share-url" data-path="{{.ShareURL}}">building your link…</code>
+        <button id="copy-link" class="text-button" type="button">[ copy link ]</button>
       </div>
       <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
 
       {{if .Burn}}
-        <p class="link-note"><span class="dot dot-gone" aria-hidden="true"></span><span>Burn mode. Opening the link shows it once, then it's gone.</span></p>
+        <p class="link-note"><strong>burn copy.</strong> the first opener sees it once — opening wipes the body, so this page can't bring it back either. don't open it yourself just to check it works.</p>
       {{else if eq .State "watched"}}
-        <p class="link-note"><span class="dot dot-watched" aria-hidden="true"></span><span>Watched. The idle clock resets every time it's read.</span></p>
+        <p class="link-note"><strong>watched.</strong> someone has already opened it, so its clock restarted at that read instead of running from creation.</p>
       {{else}}
-        <p class="link-note"><span class="live-dot" aria-hidden="true"></span><span>Live. The idle clock resets every time it's read.</span></p>
+        <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window — whoever opens it next buys it another hour.</p>
       {{end}}
 
-      <a class="open-link" href="/p/{{.ID}}">Open the paste <span>counts as a read</span></a>
+      <a class="open-link" href="/p/{{.ID}}">[ open it yourself ] <span>— counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
     </section>
 
     <footer class="footer">
-      <a href="/">New paste</a>
-      <span>open source / no accounts / no analytics / <a href="/self-host">/self-host</a></span>
+      <a href="/">← new paste</a>
+      <span>no account was made for this. none was needed · <a href="/self-host">/self-host</a></span>
     </footer>
   </main>
 </body>
