@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141311">
+  <meta name="theme-color" content="#000000">
   <title>link ready — idle paste</title>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
@@ -22,7 +22,7 @@
 
       <div class="share-line">
         <code id="share-url" data-path="{{.ShareURL}}">building your link…</code>
-        <button id="copy-link" class="text-button" type="button">[ copy link ]</button>
+        <button id="copy-link" class="text-button" type="button">copy link</button>
       </div>
       <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
 
@@ -34,7 +34,7 @@
         <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window — whoever opens it next buys it another hour.</p>
       {{end}}
 
-      <a class="open-link" href="/p/{{.ID}}">[ open it yourself ] <span>— counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
+      <a class="open-link" href="/p/{{.ID}}">open it yourself<span>— counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
     </section>
 
     <footer class="footer">
