@@ -7,7 +7,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   message.textContent = "";
   button.disabled = true;
-  button.textContent = "Creating link...";
+  button.textContent = "creating link…";
 
   const payload = {
     body: textarea.value,
@@ -23,14 +23,14 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      message.textContent = result.error || "Could not create that paste.";
+      message.textContent = result.error || "couldn't create it — your text is still in the box, nothing was sent.";
       return;
     }
     window.location.assign(result.url);
   } catch {
-    message.textContent = "Could not reach the server. Your text is still here.";
+    message.textContent = "couldn't reach the server — your text never left this tab. try again when it's back.";
   } finally {
     button.disabled = false;
-    button.textContent = "Create link";
+    button.textContent = "[ create link ]";
   }
 });
