@@ -19,3 +19,9 @@ reset the selected idle window; an open, visible paste page refreshes it while
 you read. Burn-after-one-read pastes are removed when opened. Expired and
 burned tombstones are kept for 30 days. Put the server behind HTTPS before
 exposing it to the public internet.
+
+## Assets
+
+The avatar illustrations in `web/assets/avatars/` are from the Notionists
+library by Zoish, used under CC0 1.0 (public domain). The site icon in
+`web/assets/icon.svg` is original to this project.
