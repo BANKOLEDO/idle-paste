@@ -12,7 +12,7 @@ copyButton.addEventListener("click", async () => {
     copyButton.textContent = "copy it by hand";
   }
   window.setTimeout(() => {
-    copyButton.textContent = "[ copy text ]";
+    copyButton.textContent = "copy text";
   }, 1800);
 });
 
