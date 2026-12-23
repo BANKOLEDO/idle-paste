@@ -1,46 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Idle Paste">
   <title>idle paste</title>
   <style>
+    .eye {
+      transform-box: view-box;
+      transform-origin: 32px 33px;
+      animation: blink 6s ease-in-out infinite;
+    }
     .flame {
       transform-box: view-box;
-      transform-origin: 34px 45px;
-      animation: sway 3.2s ease-in-out infinite alternate;
+      transform-origin: 32px 46px;
+      animation: flick 0.9s ease-in-out infinite alternate;
     }
-    @keyframes sway {
-      from { transform: rotate(-1.1deg) scale(1, 1); }
-      to   { transform: rotate(1.3deg) scale(1.02, 0.97); }
+    .spark { animation: pulse 1.8s ease-in-out infinite alternate; }
+    .spark2 { animation-delay: 0.6s; }
+    @keyframes flick {
+      from { transform: scale(1, 1) rotate(0deg); }
+      to   { transform: scale(1.07, 0.92) rotate(-2deg); }
+    }
+    @keyframes blink {
+      0%, 90%, 97%, 100% { transform: scaleY(1); }
+      93% { transform: scaleY(0.12); }
+    }
+    @keyframes pulse {
+      from { opacity: 0.25; }
+      to   { opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .flame { animation: none; }
+      .eye, .flame, .spark { animation: none; }
     }
   </style>
   <defs>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1"/>
     </filter>
   </defs>
 
   <g filter="url(#rough)" stroke-linecap="round" stroke-linejoin="round">
-    <!-- loose hand-drawn ring, not quite closed -->
-    <path d="M14 12 C26 4 44 6 52 16 C59 25 58 40 50 49 C42 58 26 59 16 51 C7 44 5 30 10 20"
-          fill="none" stroke="#d8d3c8" stroke-width="2.6" opacity="0.92"/>
-    <path d="M16 50 C26 58 43 57 51 48" fill="none" stroke="#df7a45" stroke-width="2.2" opacity="0.75"/>
+    <!-- eye: one thick stroke, slightly asymmetric -->
+    <path class="eye" d="M7 33 C17 19 47 19.5 57 33 C47 46.5 17 47 7 33 Z"
+          fill="none" stroke="#e6e1d4" stroke-width="5"/>
 
-    <!-- eye: asymmetric, left corner droops, right corner sharp -->
-    <path d="M8 34.5 C18 20.5 38 16.5 50 26 C53 28.4 55 30.6 56 31.5 C55 33 52.8 35.6 49 38.6 C37 47.5 19 46.5 8 34.5 Z"
-          fill="none" stroke="#d8d3c8" stroke-width="3.2"/>
-    <!-- sketchy redraw pass along the top of the eye -->
-    <path d="M14 30.5 C22 21 37 18.5 48 27" fill="none" stroke="#d8d3c8" stroke-width="1.5" opacity="0.5"/>
-
-    <!-- flame leaning right, base melting into drips -->
+    <!-- flame: one bold shape, small pale core -->
     <g class="flame">
-      <path d="M35.5 23.5 C36.2 27.8 40.4 30.8 40.9 35.8 C41.4 40.6 38.4 44.6 34.6 45.4 C33.9 46.8 32.9 47.4 32.2 46.1 C31.2 44.6 30.1 45.6 29.4 44.3 C26.9 43.2 25.9 40.6 26.4 37.6 C27 34.3 29.1 32.6 30.4 30.8 C30.6 32.9 31.7 34.2 33 34.7 C32.6 30.8 33.6 26.8 35.5 23.5 Z" fill="#df7a45"/>
-      <path d="M33.8 35.2 C35.3 37.2 36.1 38.8 36 40.6 C35.8 42.5 34.7 43.7 33.3 43.9 C31.7 44.1 30.5 43 30.4 41.3 C30.3 39.5 31.8 37.6 33.8 35.2 Z" fill="#f6c177"/>
+      <path d="M32 20 C34.8 26.2 40 31 40 38 C40 43.8 36.4 47 32 47 C27.6 47 24 43.8 24 38 C24 33 27 30.2 29.2 27.4 C29.8 29.8 31 31.3 32.4 31.9 C32 27.6 31.7 23.8 32 20 Z" fill="#df7a45"/>
+      <path d="M32 35.5 C34 38 35 39.8 35 41.6 C35 43.6 33.8 44.9 32 44.9 C30.2 44.9 29 43.6 29 41.6 C29 39.8 30.2 38 32 35.5 Z" fill="#f6c177"/>
     </g>
 
-    <!-- stray sparks, placed by hand not symmetrically -->
-    <circle cx="20.5" cy="24" r="1.7" fill="#df7a45"/>
-    <path d="M44 18.5 L46.5 15.8" stroke="#df7a45" stroke-width="2.2"/>
+    <!-- sparks -->
+    <circle class="spark" cx="19" cy="22" r="2" fill="#df7a45"/>
+    <circle class="spark spark2" cx="45.5" cy="24.5" r="1.6" fill="#df7a45"/>
   </g>
 </svg>
