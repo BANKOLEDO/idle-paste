@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2ea">
+  <title>Idle Paste</title>
+  <meta name="description" content="A pastebin that dies when you stop looking.">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/create.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="mast">
+      <a class="brand" href="/" aria-label="Idle Paste home">idle paste</a>
+      <p class="mast-note">temporary text, honestly temporary</p>
+    </header>
+
+    <section class="hero" aria-labelledby="headline">
+      <p class="eyebrow">no accounts / no feed / no forever</p>
+      <h1 id="headline">A pastebin that dies<br>when you stop looking.</h1>
+
+      <form id="create-form" class="composer">
+        <label class="sr-only" for="paste-body">Paste text</label>
+        <textarea id="paste-body" name="body" maxlength="100000" placeholder="Paste something here..." required spellcheck="false"></textarea>
+
+        <div class="controls">
+          <fieldset class="ttl" aria-label="Expiry window">
+            <legend>dies after</legend>
+            <label class="pill"><input type="radio" name="ttl" value="300"><span>5m</span></label>
+            <label class="pill"><input type="radio" name="ttl" value="3600" checked><span>1h</span></label>
+            <label class="pill"><input type="radio" name="ttl" value="86400"><span>1d</span></label>
+          </fieldset>
+
+          <label class="burn">
+            <input id="burn-after-read" type="checkbox" name="burn_after_read">
+            <span class="burn-box" aria-hidden="true"></span>
+            <span>burn after one read</span>
+          </label>
+
+          <button class="action" type="submit">Create link</button>
+        </div>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="demo" aria-label="How idle expiry works">
+      <div class="demo-grid">
+        <article class="demo-card">
+          <p class="demo-state"><span class="dot dot-live" aria-hidden="true"></span><span class="state-name live">live</span></p>
+          <p class="demo-meta">never opened</p>
+          <p class="demo-line">expires 59m</p>
+        </article>
+        <article class="demo-card">
+          <p class="demo-state"><span class="dot dot-watched" aria-hidden="true"></span><span class="state-name">watched</span></p>
+          <p class="demo-meta">read once</p>
+          <p class="demo-line">expires 41m</p>
+        </article>
+        <article class="demo-card">
+          <p class="demo-state"><span class="dot dot-gone" aria-hidden="true"></span><span class="state-name">gone</span></p>
+          <p class="demo-meta">tombstone</p>
+          <p class="demo-line">expired 12m ago</p>
+        </article>
+      </div>
+      <p class="rule"><strong>The clock only runs while nobody's looking.</strong> Every read resets it. A link you forgot about quietly disappears &mdash; no cron, no cleanup, no "your paste expired" surprise.</p>
+    </section>
+
+    <section class="why" aria-label="Why this exists">
+      <div class="why-item">
+        <h2>Idle expiry, not wall-clock</h2>
+        <p>Fixed timers kill a paste mid-conversation. This one waits until you're done.</p>
+      </div>
+      <div class="why-item">
+        <h2>Burn mode</h2>
+        <p>One read, then it's gone. For keys, tokens, passwords.</p>
+      </div>
+      <div class="why-item">
+        <h2>Honest death</h2>
+        <p>Dead links say how they died. No bare 404s.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>open source &middot; no accounts &middot; no analytics &middot; one binary</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/self-host">/self-host</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
