@@ -22,6 +22,7 @@ exposing it to the public internet.
 
 ## Assets
 
-The avatar illustrations in `web/assets/avatars/` are from the Notionists
-library by Zoish, used under CC0 1.0 (public domain). The site icon in
-`web/assets/icon.svg` is original to this project.
+The state illustrations in `web/assets/doodles/` are Open Peeps characters by
+Pablo Stanley (CC0 1.0), generated with DiceBear. The Inter typeface in
+`web/assets/inter.woff2` is by Rasmus Andersson under the SIL Open Font License
+1.1. The site icon in `web/assets/icon.svg` is original to this project.
