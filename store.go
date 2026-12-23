@@ -117,11 +117,11 @@ func (s *store) link(id string) (pasteView, error) {
 	view.ExpiresAt = time.UnixMilli(expiresAt).UTC()
 
 	if view.State == "expired" {
-		view.Reason = "This paste expired after sitting unread."
+		view.Reason = "it sat unread for its whole window, so the body was wiped. this stub — the page you're reading — is kept for 30 days so the death stays explainable, then deleted too."
 		return view, tx.Commit()
 	}
 	if view.State == "burnt" {
-		view.Reason = "This paste was burned after its first read."
+		view.Reason = "burned after its first read — the body was wiped at that moment, not merely hidden. this stub is kept for 30 days so the death stays explainable, then deleted too."
 		return view, tx.Commit()
 	}
 	now := time.Now().UTC()
@@ -133,7 +133,7 @@ func (s *store) link(id string) (pasteView, error) {
 			return pasteView{}, fmt.Errorf("expire paste link: %w", err)
 		}
 		view.State = "expired"
-		view.Reason = "This paste expired after sitting unread."
+		view.Reason = "it sat unread for its whole window, so the body was wiped. this stub — the page you're reading — is kept for 30 days so the death stays explainable, then deleted too."
 		view.Body = ""
 		if err := tx.Commit(); err != nil {
 			return pasteView{}, fmt.Errorf("commit expired paste link: %w", err)
@@ -173,11 +173,11 @@ func (s *store) open(id string) (pasteView, error) {
 	view.Burn = burn != 0
 
 	if view.State == "expired" {
-		view.Reason = "This paste expired after sitting unread."
+		view.Reason = "it sat unread for its whole window, so the body was wiped. this stub — the page you're reading — is kept for 30 days so the death stays explainable, then deleted too."
 		return view, tx.Commit()
 	}
 	if view.State == "burnt" {
-		view.Reason = "This paste was burned after its first read."
+		view.Reason = "burned after its first read — the body was wiped at that moment, not merely hidden. this stub is kept for 30 days so the death stays explainable, then deleted too."
 		return view, tx.Commit()
 	}
 
@@ -193,7 +193,7 @@ func (s *store) open(id string) (pasteView, error) {
 			return pasteView{}, fmt.Errorf("commit expired paste: %w", err)
 		}
 		view.State = "expired"
-		view.Reason = "This paste expired after sitting unread."
+		view.Reason = "it sat unread for its whole window, so the body was wiped. this stub — the page you're reading — is kept for 30 days so the death stays explainable, then deleted too."
 		view.Body = ""
 		return view, nil
 	}
