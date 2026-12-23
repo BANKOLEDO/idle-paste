@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141311">
+  <meta name="theme-color" content="#000000">
   <title>your paste — idle paste</title>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
@@ -29,7 +29,7 @@
 
       <div class="read-actions">
         <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}burned. the copy in the database is already wiped — this screen is the only one left, and reloading it gets the tombstone.{{else}}watched — expires in {{.Remaining}} if nobody looks again. keep this tab open and it keeps resetting.{{end}}</span>
-        <button id="copy-paste" class="quiet-button" type="button">[ copy text ]</button>
+        <button id="copy-paste" class="quiet-button" type="button">copy text</button>
       </div>
     </section>
 
