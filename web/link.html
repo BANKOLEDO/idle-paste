@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2ea">
+  <title>Link ready - Idle Paste</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/link.js" defer></script>
+</head>
+<body>
+  <main class="flow-page link-page">
+    <header class="topline">
+      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot" aria-hidden="true">.</span></a>
+      <p class="top-note">temporary text / no account</p>
+    </header>
+
+    <section class="flow-content">
+      <p class="kicker">link ready <span>/ share it somewhere</span></p>
+      <h1>It stays here until<br>you're done with it.</h1>
+
+      <div class="share-line">
+        <code id="share-url" data-path="{{.ShareURL}}">loading link...</code>
+        <button id="copy-link" class="text-button" type="button">Copy link</button>
+      </div>
+      <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+
+      {{if .Burn}}
+        <p class="link-note"><span class="dot dot-gone" aria-hidden="true"></span><span>Burn mode. Opening the link shows it once, then it's gone.</span></p>
+      {{else if eq .State "watched"}}
+        <p class="link-note"><span class="dot dot-watched" aria-hidden="true"></span><span>Watched. The idle clock resets every time it's read.</span></p>
+      {{else}}
+        <p class="link-note"><span class="live-dot" aria-hidden="true"></span><span>Live. The idle clock resets every time it's read.</span></p>
+      {{end}}
+
+      <a class="open-link" href="/p/{{.ID}}">Open the paste <span>counts as a read</span></a>
+    </section>
+
+    <footer class="footer">
+      <a href="/">New paste</a>
+      <span>open source / no accounts / no analytics / <a href="/self-host">/self-host</a></span>
+    </footer>
+  </main>
+</body>
+</html>
