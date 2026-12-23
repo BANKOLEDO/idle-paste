@@ -3,38 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f2ea">
-  <title>Your paste - Idle Paste</title>
+  <meta name="theme-color" content="#141311">
+  <title>your paste — idle paste</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/read.js" defer></script>
 </head>
 <body>
   <main class="flow-page read-page" data-id="{{.ID}}" data-burn="{{.Burn}}" data-expires-at="{{.ExpiresAt}}">
     <header class="topline">
-      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot">.</span></a>
-      <p class="top-note">temporary text, honestly temporary</p>
+      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
+      <p class="top-note">{{if .Burn}}this open finished it{{else}}this open just reset its clock{{end}}</p>
     </header>
 
     <section class="paste-read">
       <div class="read-heading">
         {{if .Burn}}
-          <p class="state state-gone"><span class="dot dot-gone" aria-hidden="true"></span><span>gone / burned after this read</span></p>
+          <p><span class="st-gone">● gone</span> <span style="color:var(--muted)">— burned after this read</span></p>
         {{else}}
-          <p class="state state-watched"><span class="dot dot-watched" aria-hidden="true"></span><span>watched</span></p>
+          <p><span class="st-watched">● watched</span> <span style="color:var(--muted)">— you're looking, so it's alive</span></p>
         {{end}}
       </div>
 
       <pre id="paste-content" tabindex="0">{{.Body}}</pre>
 
       <div class="read-actions">
-        <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}gone / burned after this read{{else}}watched / expires in {{.Remaining}}{{end}}</span>
-        <button id="copy-paste" class="quiet-button" type="button">Copy text</button>
+        <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}burned. the copy in the database is already wiped — this screen is the only one left, and reloading it gets the tombstone.{{else}}watched — expires in {{.Remaining}} if nobody looks again. keep this tab open and it keeps resetting.{{end}}</span>
+        <button id="copy-paste" class="quiet-button" type="button">[ copy text ]</button>
       </div>
     </section>
 
     <footer class="footer">
-      <a class="wordmark" href="/" aria-label="Idle Paste home">idle paste<span class="wordmark-dot" aria-hidden="true">.</span></a>
-      <span>temporary by design / <a href="/self-host">/self-host</a></span>
+      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
+      <span>temporary by design — <a href="/self-host">/self-host</a> to keep it off someone else's disk</span>
     </footer>
   </main>
 </body>
