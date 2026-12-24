@@ -157,3 +157,66 @@ func TestCreateRejectsUnsupportedExpiry(t *testing.T) {
 		t.Fatalf("create response = %d: %s", response.Code, response.Body.String())
 	}
 }
+
+func TestAPIJSONAndCORS(t *testing.T) {
+	t.Setenv("CORS_ORIGIN", "https://idle-paste.vercel.app")
+	pastes := testStore(t)
+	handler, err := newHandler(pastes, site)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	preflight := httptest.NewRecorder()
+	preflightReq := httptest.NewRequest(http.MethodOptions, "/api/pastes", nil)
+	preflightReq.Header.Set("Origin", "https://idle-paste.vercel.app")
+	handler.ServeHTTP(preflight, preflightReq)
+	if preflight.Code != http.StatusNoContent || preflight.Header().Get("Access-Control-Allow-Origin") != "https://idle-paste.vercel.app" {
+		t.Fatalf("preflight = %d, allow-origin = %q", preflight.Code, preflight.Header().Get("Access-Control-Allow-Origin"))
+	}
+
+	requestBody := `{"body":"api text","ttl_seconds":300}`
+	created := httptest.NewRecorder()
+	createReq := httptest.NewRequest(http.MethodPost, "/api/pastes", strings.NewReader(requestBody))
+	createReq.Header.Set("Origin", "https://idle-paste.vercel.app")
+	handler.ServeHTTP(created, createReq)
+	if created.Code != http.StatusCreated || created.Header().Get("Access-Control-Allow-Origin") != "https://idle-paste.vercel.app" {
+		t.Fatalf("create = %d: %s", created.Code, created.Body.String())
+	}
+	var result struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(created.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	id := strings.TrimPrefix(result.URL, "/l/")
+
+	link := httptest.NewRecorder()
+	handler.ServeHTTP(link, httptest.NewRequest(http.MethodGet, "/api/pastes/"+id+"/link", nil))
+	var linkData map[string]any
+	if err := json.Unmarshal(link.Body.Bytes(), &linkData); err != nil {
+		t.Fatal(err)
+	}
+	if linkData["state"] != "live" || linkData["share_url"] != "/p/"+id {
+		t.Fatalf("link JSON = %v", linkData)
+	}
+
+	read := httptest.NewRecorder()
+	handler.ServeHTTP(read, httptest.NewRequest(http.MethodGet, "/api/pastes/"+id, nil))
+	var readData map[string]any
+	if err := json.Unmarshal(read.Body.Bytes(), &readData); err != nil {
+		t.Fatal(err)
+	}
+	if readData["body"] != "api text" || readData["state"] != "watched" {
+		t.Fatalf("read JSON = %v", readData)
+	}
+
+	missing := httptest.NewRecorder()
+	handler.ServeHTTP(missing, httptest.NewRequest(http.MethodGet, "/api/pastes/does-not-exist", nil))
+	var missingData map[string]any
+	if err := json.Unmarshal(missing.Body.Bytes(), &missingData); err != nil {
+		t.Fatal(err)
+	}
+	if missingData["state"] != "gone" {
+		t.Fatalf("missing JSON = %v", missingData)
+	}
+}
