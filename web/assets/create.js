@@ -71,7 +71,8 @@ form.addEventListener("submit", async (event) => {
   };
 
   try {
-    const response = await fetch("/api/pastes", {
+    const apiBase = window.IDLE_PASTE_API || "";
+    const response = await fetch(apiBase + "/api/pastes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
