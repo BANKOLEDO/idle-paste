@@ -3,93 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#f4f4f1">
   <title>idle paste: a pastebin that dies when you stop looking</title>
   <meta name="description" content="Paste something, share the link. It lives while someone is looking at it and vanishes when nobody is.">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/create.js" defer></script>
-  <script src="/assets/idle.js" defer></script>
 </head>
 <body class="home">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="17"><span class="wordmark-text">Idle Paste</span></a>
-    <span class="topbar-status"><i class="dot" aria-hidden="true"></i><span id="mast-state">watching</span></span>
-    <a class="btn-white" href="/self-host">Self-host</a>
+  <div class="bg-rings" aria-hidden="true"><span class="ring ring-left"></span><span class="ring ring-right"></span></div>
+  <header class="pill-nav">
+    <span class="pill status-pill"><span class="live-dot" aria-hidden="true"></span><span class="status-tag">a pastebin that dies</span></span>
+    <nav class="pill center-pill" aria-label="Primary">
+      <a class="logo-badge" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+      <a href="/new">new</a>
+    </nav>
+    <a class="pill action-pill" href="/docs"><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span><span>docs</span></a>
   </header>
 
-  <main class="stage">
-    <div class="stage-copy">
-      <p class="eyebrow">Idle Paste / a pastebin with a clock</p>
-      <h1>a pastebin that <em>dies</em><br>when you stop<br>looking.</h1>
-      <p class="lede">Paste something. Share the link. It stays alive while someone is looking at it. When nobody is, it goes.</p>
-      <ul class="legend" aria-label="The three states">
-        <li><img src="/assets/doodles/live.svg" alt="" width="56" height="56" loading="lazy"><b>live</b><span>waiting to be opened</span></li>
-        <li><img src="/assets/doodles/watched.svg" alt="" width="56" height="56" loading="lazy"><b>watched</b><span>someone is looking, clock reset</span></li>
-        <li><img src="/assets/doodles/gone.svg" alt="" width="56" height="56" loading="lazy"><b>gone</b><span>body wiped, only the death note stays</span></li>
-      </ul>
-    </div>
+  <main class="hero">
+    <span class="sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"/></svg></span>
+    <span class="sparkle sparkle-br" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span>
+    <h1 class="headline"><span class="hline"><span class="hline-in">a pastebin <span class="inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><rect x="9" y="2.5" width="6" height="2.4" rx="1.2"/><rect x="3" y="6" width="18" height="2.8" rx="1.4"/><path d="M6 10.5h12l-1.1 9.2a2.4 2.4 0 0 1-2.4 2.1H9.5a2.4 2.4 0 0 1-2.4-2.1L6 10.5zm3.8 2.5v5.4h1.5V13H9.8zm4.4 0v5.4h1.5V13h-1.5z"/></svg></span> that dies</span></span><span class="hline"><span class="hline-in hline-d2">when you stop looking</span></span></h1>
 
-    <section class="panel" aria-labelledby="panel-title">
-      <div class="panel-head">
-        <span id="panel-title">New paste</span>
-        <span class="panel-state"><span id="idle-state">watched</span> / <span id="idle-count">8.0s</span></span>
+    <section class="triptych" aria-label="The three states">
+      <div class="triptych-grid">
+        <article class="state-card">
+          <img src="/assets/doodles/live.svg" alt="" width="64" height="64" loading="lazy">
+          <h2>live</h2>
+          <p>never opened &middot; expires 59m</p>
+        </article>
+        <article class="state-card is-watched">
+          <img src="/assets/doodles/watched.svg" alt="" width="64" height="64" loading="lazy">
+          <h2>watched</h2>
+          <p>read once &middot; expires 41m</p>
+        </article>
+        <article class="state-card is-gone">
+          <img src="/assets/doodles/gone.svg" alt="" width="64" height="64" loading="lazy">
+          <h2>gone</h2>
+          <p>expired 12m ago</p>
+        </article>
       </div>
-
-      <form id="create-form" class="editor">
-        <label class="sr-only" for="paste-body">Paste text</label>
-        <textarea id="paste-body" name="body" maxlength="100000" placeholder="paste something here. a key, a note, a secret." required spellcheck="false"></textarea>
-
-        <div class="demo" id="idle-demo" data-phase="watched">
-          <p id="idle-preview">a secret for someone, not for forever</p>
-          <div class="track"><span class="fill" id="idle-fill"></span></div>
-          <p class="demo-note">the line above is live. stop moving, stop typing, and watch it die. move again and it comes back.</p>
-        </div>
-
-        <div class="controls">
-          <fieldset class="ttl" aria-label="How long it can sit unread">
-            <legend>can sit unread for</legend>
-            <label class="seg"><input type="radio" name="ttl" value="300"><span>5 min</span></label>
-            <label class="seg"><input type="radio" name="ttl" value="3600" checked><span>1 hour</span></label>
-            <label class="seg"><input type="radio" name="ttl" value="86400"><span>1 day</span></label>
-          </fieldset>
-
-          <label class="burn">
-            <input id="burn-after-read" type="checkbox" name="burn_after_read">
-            <span class="box" aria-hidden="true"></span>
-            <span>burn after one read</span>
-          </label>
-
-          <button class="btn-white action" type="submit">Create link</button>
-        </div>
-        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-      </form>
+      <p class="triptych-rule"><span>The <svg class="rule-clock" viewBox="0 0 32 32" aria-hidden="true"><path class="handle" d="M11 5.5a5 5 0 0 1 10 0"/><ellipse class="bell" cx="6.5" cy="6" rx="3.6" ry="2.3" transform="rotate(-28 6.5 6)"/><ellipse class="bell" cx="25.5" cy="6" rx="3.6" ry="2.3" transform="rotate(28 25.5 6)"/><path class="leg" d="M9.5 25.5 7.5 29.5"/><path class="leg" d="M22.5 25.5 24.5 29.5"/><circle class="face" cx="16" cy="17.5" r="10.5"/><path class="tick" d="M16 9.8v2.6M23.7 17.5h-2.6M16 25.2v-2.6M8.3 17.5h2.6"/><path class="hand" d="M16 17.5 12.4 12.9"/><path class="hand" d="M16 17.5 20.2 12.2"/><path class="second" d="M16 17.5v5.6"/><circle class="dot" cx="16" cy="17.5" r="1.7"/></svg> only runs while <span class="rule-accent">nobody&rsquo;s looking</span>.</span></p>
     </section>
   </main>
-
-  <section class="rows" aria-label="How it works">
-    <article class="row">
-      <span class="num">01</span>
-      <h2>It lives while you look.</h2>
-      <p>Opening a paste restarts its clock. Keep the tab open and it keeps resetting. No countdowns ambushing you mid-read.</p>
-    </article>
-    <article class="row">
-      <span class="num">02</span>
-      <h2>It dies when you don’t.</h2>
-      <p>Leave a link alone and the body is wiped on its own. Nobody has to remember to clean up after it.</p>
-    </article>
-    <article class="row">
-      <span class="num">03</span>
-      <h2>Dead links tell the truth.</h2>
-      <p>Expired unread, burned after one read, or never existed. The last page says which one happened instead of a bare 404.</p>
-    </article>
-  </section>
-
-  <footer class="foot">
-    <p>Open source / no accounts / no analytics / one binary</p>
-    <a href="/self-host">Run it yourself</a>
-  </footer>
 </body>
 </html>
