@@ -3,39 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>link ready — idle paste</title>
+  <meta name="theme-color" content="#f4f4f1">
+  <title>link ready: idle paste</title>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/link.js" defer></script>
 </head>
-<body>
+<body class="home">
+  <div class="bg-rings" aria-hidden="true"><span class="ring ring-left"></span><span class="ring ring-right"></span></div>
+  <header class="pill-nav">
+    <span class="pill status-pill"><span class="live-dot" aria-hidden="true"></span><span class="status-tag">a pastebin that dies</span></span>
+    <nav class="pill center-pill" aria-label="Primary">
+      <a class="logo-badge" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+      <a href="/new">new</a>
+    </nav>
+    <a class="pill action-pill" href="/docs"><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span><span>docs</span></a>
+  </header>
+
   <main class="flow-page link-page">
-    <header class="topline">
-      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <p class="top-note">created - now send it somewhere</p>
-    </header>
+    <span class="sparkle flow-sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"/></svg></span>
 
-    <section class="flow-content">
-      <p class="kicker">link ready<span> / nobody has opened it yet</span></p>
-      <h1>send this somewhere someone can open it. the clock is already running.</h1>
+    <div class="flow-head">
+      <p class="micro flow-eyebrow">link ready <span>/ nobody has opened it yet</span></p>
+      <h1 class="flow-title">send this somewhere someone can open it. <em>the clock is already running.</em></h1>
+    </div>
 
+    <div class="share-card">
+      <img class="doodle-sticker" src="/assets/doodles/watched.svg" alt="" width="72" height="72">
       <div class="share-line">
         <code id="share-url" data-path="{{.ShareURL}}">building your link…</code>
-        <button id="copy-link" class="text-button" type="button">copy link</button>
+        <button id="copy-link" class="btn-white share-copy" type="button">copy link</button>
       </div>
       <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+    </div>
 
-      {{if .Burn}}
-        <p class="link-note"><strong>burn copy.</strong> the first opener sees it once. opening wipes the body, so this page cannot bring it back either. do not open it yourself just to check it works.</p>
-      {{else if eq .State "watched"}}
-        <p class="link-note"><strong>watched.</strong> someone has already opened it, so its clock restarted at that read instead of running from creation.</p>
-      {{else}}
-        <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window. whoever opens it next buys it another hour.</p>
-      {{end}}
+    {{if .Burn}}
+      <p class="link-note"><strong>burn copy.</strong> the first opener sees it once. opening wipes the body, so this page cannot bring it back either. do not open it yourself just to check it works.</p>
+    {{else if eq .State "watched"}}
+      <p class="link-note"><strong>watched.</strong> someone has already opened it, so its clock restarted at that read instead of running from creation.</p>
+    {{else}}
+      <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window. whoever opens it next buys it another hour.</p>
+    {{end}}
 
-      <a class="open-link" href="/p/{{.ID}}">open it yourself<span>counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
-    </section>
+    <a class="open-link" href="/p/{{.ID}}">open it yourself<span>counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
 
     <footer class="footer">
       <a href="/new">← new paste</a>
