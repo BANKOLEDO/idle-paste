@@ -17,7 +17,7 @@
     </header>
 
     <section class="flow-content">
-      <p class="kicker">link ready<span> — nobody has opened it yet</span></p>
+      <p class="kicker">link ready<span> / nobody has opened it yet</span></p>
       <h1>send this somewhere someone can open it. the clock is already running.</h1>
 
       <div class="share-line">
@@ -27,14 +27,14 @@
       <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
 
       {{if .Burn}}
-        <p class="link-note"><strong>burn copy.</strong> the first opener sees it once — opening wipes the body, so this page can't bring it back either. don't open it yourself just to check it works.</p>
+        <p class="link-note"><strong>burn copy.</strong> the first opener sees it once. opening wipes the body, so this page cannot bring it back either. do not open it yourself just to check it works.</p>
       {{else if eq .State "watched"}}
         <p class="link-note"><strong>watched.</strong> someone has already opened it, so its clock restarted at that read instead of running from creation.</p>
       {{else}}
-        <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window — whoever opens it next buys it another hour.</p>
+        <p class="link-note"><strong>live.</strong> the clock runs from creation, and every open resets it to a full window. whoever opens it next buys it another hour.</p>
       {{end}}
 
-      <a class="open-link" href="/p/{{.ID}}">open it yourself<span>— counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
+      <a class="open-link" href="/p/{{.ID}}">open it yourself<span>counts as a read{{if .Burn}}, and kills it{{else}}, resets the clock{{end}}</span></a>
     </section>
 
     <footer class="footer">
