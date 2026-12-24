@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -64,7 +65,38 @@ func newHandler(pastes *store, files fs.FS) (http.Handler, error) {
 	mux.HandleFunc("GET /p/{id}", app.readPaste)
 	mux.HandleFunc("POST /api/pastes", app.createPaste)
 	mux.HandleFunc("POST /api/pastes/{id}/heartbeat", app.heartbeat)
-	return securityHeaders(mux), nil
+	mux.HandleFunc("GET /api/pastes/{id}/link", app.linkJSON)
+	mux.HandleFunc("GET /api/pastes/{id}", app.readJSON)
+	return securityHeaders(corsHeaders(mux)), nil
+}
+
+func corsHeaders(next http.Handler) http.Handler {
+	allowed := os.Getenv("CORS_ORIGIN")
+	if allowed == "" {
+		allowed = "*"
+	}
+	origins := make(map[string]bool)
+	for _, part := range strings.Split(allowed, ",") {
+		if origin := strings.TrimSpace(part); origin != "" {
+			origins[origin] = true
+		}
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origins["*"] {
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+		} else if origin != "" && origins[origin] {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Add("Vary", "Origin")
+		}
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func securityHeaders(next http.Handler) http.Handler {
@@ -210,6 +242,69 @@ func (s *server) heartbeat(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(map[string]string{"expires_at": expiresAt.Format(time.RFC3339)}); err != nil {
 		log.Printf("write heartbeat response: %v", err)
+	}
+}
+
+func (s *server) linkJSON(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	view, err := s.store.link(id)
+	if errors.Is(err, errPasteNotFound) {
+		writeJSON(w, map[string]any{
+			"state":  "gone",
+			"reason": "this id never existed, or its 30-day stub already aged out and was deleted — either way there is no paste behind it. check the link for a truncated character.",
+		})
+		return
+	}
+	if err != nil {
+		log.Printf("look up paste link %s: %v", id, err)
+		writeError(w, "could not open this link", http.StatusInternalServerError)
+		return
+	}
+	if view.State == "expired" || view.State == "burnt" {
+		writeJSON(w, map[string]any{"state": view.State, "reason": view.Reason})
+		return
+	}
+	writeJSON(w, map[string]any{
+		"id":        id,
+		"share_url": "/p/" + id,
+		"state":     view.State,
+		"burn":      view.Burn,
+	})
+}
+
+func (s *server) readJSON(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	view, err := s.store.open(id)
+	if errors.Is(err, errPasteNotFound) {
+		writeJSON(w, map[string]any{
+			"state":  "gone",
+			"reason": "this id never existed, or its 30-day stub already aged out and was deleted — either way there is no paste behind it. check the link for a truncated character.",
+		})
+		return
+	}
+	if err != nil {
+		log.Printf("open paste %s: %v", id, err)
+		writeError(w, "could not open this paste", http.StatusInternalServerError)
+		return
+	}
+	if view.State == "expired" || view.State == "burnt" {
+		writeJSON(w, map[string]any{"state": view.State, "reason": view.Reason})
+		return
+	}
+	writeJSON(w, map[string]any{
+		"id":         id,
+		"body":       view.Body,
+		"state":      view.State,
+		"expires_at": view.ExpiresAt.Format(time.RFC3339),
+		"remaining":  formatRemaining(time.Until(view.ExpiresAt)),
+		"burn":       view.Burn,
+	})
+}
+
+func writeJSON(w http.ResponseWriter, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		log.Printf("write JSON response: %v", err)
 	}
 }
 
