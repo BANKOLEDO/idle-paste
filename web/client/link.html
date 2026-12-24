@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>link ready: idle paste</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/config.js" defer></script>
+  <script src="/web/client/api.js" defer></script>
+  <script src="/web/client/link.js" defer></script>
+  </head>
+  <body class="home">
+    <div class="bg-rings" aria-hidden="true">
+      <span class="ring ring-left"></span><span class="ring ring-right"></span>
+    </div>
+    <header class="pill-nav">
+      <span class="pill status-pill"
+        ><span class="live-dot" aria-hidden="true"></span
+        ><span class="status-tag">a pastebin that dies</span></span
+      >
+      <nav class="pill center-pill" aria-label="Primary">
+        <a class="logo-badge" href="/" aria-label="Idle Paste home"
+          ><img
+            class="mark"
+            src="/assets/icon.svg"
+            alt=""
+            width="22"
+            height="22"
+        /></a>
+        <a href="/new">new</a>
+      </nav>
+      <a class="pill action-pill" href="/docs"
+        ><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span
+        ><span>docs</span></a
+      >
+    </header>
+
+    <main class="flow-page link-page">
+      <span class="sparkle flow-sparkle" aria-hidden="true"
+        ><svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"
+          /></svg
+      ></span>
+
+      <div class="flow-head">
+        <p class="micro flow-eyebrow">
+          link ready <span>/ nobody has opened it yet</span>
+        </p>
+        <h1 class="flow-title">
+          send this somewhere someone can open it.
+          <em>the clock is already running.</em>
+        </h1>
+      </div>
+
+      <div class="share-card">
+        <img
+          class="doodle-sticker"
+          src="/assets/doodles/watched.svg"
+          alt=""
+          width="72"
+          height="72"
+        />
+        <div class="share-line">
+          <code id="share-url">building your link…</code>
+          <button id="copy-link" class="btn-white share-copy" type="button">
+            copy link
+          </button>
+        </div>
+        <p
+          class="copy-feedback"
+          id="copy-feedback"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </div>
+
+      <p class="link-note" id="link-note"></p>
+      <a class="open-link" id="open-link" href="#"
+        >open it yourself<span>counts as a read, resets the clock</span></a
+      >
+
+      <footer class="footer">
+        <a href="/new">← new paste</a>
+        <span
+          >no account was made for this. none was needed ·
+          <a href="/docs">/docs</a></span
+        >
+      </footer>
+    </main>
+  </body>
+</html>
