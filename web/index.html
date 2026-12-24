@@ -3,29 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>idle paste — a pastebin that dies when you stop looking</title>
-  <meta name="description" content="A pastebin whose clock only runs while nobody's looking. Every read resets it.">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>idle paste: a pastebin that dies when you stop looking</title>
+  <meta name="description" content="Paste something, share the link. It lives while someone is looking at it and vanishes when nobody is.">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/create.js" defer></script>
+  <script src="/assets/idle.js" defer></script>
 </head>
-<body>
-  <header class="mast">
-    <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="48" height="48"></a>
-    <div class="mast-right">
-      <span class="mast-status"><i class="pulse" aria-hidden="true"></i><span id="mast-state">watching</span></span>
-      <a class="pill-link" href="/self-host">self-host</a>
-    </div>
+<body class="home">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="17"><span class="wordmark-text">Idle Paste</span></a>
+    <span class="topbar-status"><i class="dot" aria-hidden="true"></i><span id="mast-state">watching</span></span>
+    <a class="btn-white" href="/self-host">Self-host</a>
   </header>
 
-  <main>
-    <h1>a pastebin that <em>dies</em><br>when you stop looking.</h1>
+  <main class="stage">
+    <div class="stage-copy">
+      <p class="eyebrow">Idle Paste / a pastebin with a clock</p>
+      <h1>a pastebin that <em>dies</em><br>when you stop<br>looking.</h1>
+      <p class="lede">Paste something. Share the link. It stays alive while someone is looking at it. When nobody is, it goes.</p>
+      <ul class="legend" aria-label="The three states">
+        <li><img src="/assets/doodles/live.svg" alt="" width="56" height="56" loading="lazy"><b>live</b><span>waiting to be opened</span></li>
+        <li><img src="/assets/doodles/watched.svg" alt="" width="56" height="56" loading="lazy"><b>watched</b><span>someone is looking, clock reset</span></li>
+        <li><img src="/assets/doodles/gone.svg" alt="" width="56" height="56" loading="lazy"><b>gone</b><span>body wiped, only the death note stays</span></li>
+      </ul>
+    </div>
+
+    <section class="panel" aria-labelledby="panel-title">
+      <div class="panel-head">
+        <span id="panel-title">New paste</span>
+        <span class="panel-state"><span id="idle-state">watched</span> / <span id="idle-count">8.0s</span></span>
+      </div>
+
+      <form id="create-form" class="editor">
+        <label class="sr-only" for="paste-body">Paste text</label>
+        <textarea id="paste-body" name="body" maxlength="100000" placeholder="paste something here. a key, a note, a secret." required spellcheck="false"></textarea>
+
+        <div class="demo" id="idle-demo" data-phase="watched">
+          <p id="idle-preview">a secret for someone, not for forever</p>
+          <div class="track"><span class="fill" id="idle-fill"></span></div>
+          <p class="demo-note">the line above is live. stop moving, stop typing, and watch it die. move again and it comes back.</p>
+        </div>
+
+        <div class="controls">
+          <fieldset class="ttl" aria-label="How long it can sit unread">
+            <legend>can sit unread for</legend>
+            <label class="seg"><input type="radio" name="ttl" value="300"><span>5 min</span></label>
+            <label class="seg"><input type="radio" name="ttl" value="3600" checked><span>1 hour</span></label>
+            <label class="seg"><input type="radio" name="ttl" value="86400"><span>1 day</span></label>
+          </fieldset>
+
+          <label class="burn">
+            <input id="burn-after-read" type="checkbox" name="burn_after_read">
+            <span class="box" aria-hidden="true"></span>
+            <span>burn after one read</span>
+          </label>
+
+          <button class="btn-white action" type="submit">Create link</button>
+        </div>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
 
+  <section class="rows" aria-label="How it works">
+    <article class="row">
+      <span class="num">01</span>
+      <h2>It lives while you look.</h2>
+      <p>Opening a paste restarts its clock. Keep the tab open and it keeps resetting. No countdowns ambushing you mid-read.</p>
+    </article>
+    <article class="row">
+      <span class="num">02</span>
+      <h2>It dies when you don’t.</h2>
+      <p>Leave a link alone and the body is wiped on its own. Nobody has to remember to clean up after it.</p>
+    </article>
+    <article class="row">
+      <span class="num">03</span>
+      <h2>Dead links tell the truth.</h2>
+      <p>Expired unread, burned after one read, or never existed. The last page says which one happened instead of a bare 404.</p>
+    </article>
+  </section>
+
   <footer class="foot">
-    <p>open source · no accounts · no analytics · runs on one binary</p>
-    <nav aria-label="Footer"><a href="/self-host">/self-host</a></nav>
+    <p>Open source / no accounts / no analytics / one binary</p>
+    <a href="/self-host">Run it yourself</a>
   </footer>
 </body>
 </html>
