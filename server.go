@@ -15,11 +15,10 @@ import (
 
 const maxPasteBytes = 100_000
 
-var allowedTTLs = map[int]time.Duration{
-	300:   5 * time.Minute,
-	3600:  time.Hour,
-	86400: 24 * time.Hour,
-}
+const (
+	minTTLSeconds = 60
+	maxTTLSeconds = 30 * 24 * 3600
+)
 
 type server struct {
 	store     *store
@@ -59,7 +58,8 @@ func newHandler(pastes *store, files fs.FS) (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(assets))))
 	mux.HandleFunc("GET /", app.landing)
-	mux.HandleFunc("GET /self-host", app.selfHost)
+	mux.HandleFunc("GET /docs", app.docs)
+	mux.HandleFunc("GET /new", app.newPaste)
 	mux.HandleFunc("GET /l/{id}", app.linkPaste)
 	mux.HandleFunc("GET /p/{id}", app.readPaste)
 	mux.HandleFunc("POST /api/pastes", app.createPaste)
@@ -85,8 +85,12 @@ func (s *server) landing(w http.ResponseWriter, r *http.Request) {
 	s.render(w, "index.html", pageData{})
 }
 
-func (s *server) selfHost(w http.ResponseWriter, _ *http.Request) {
-	s.render(w, "self-host.html", pageData{})
+func (s *server) docs(w http.ResponseWriter, _ *http.Request) {
+	s.render(w, "docs.html", pageData{})
+}
+
+func (s *server) newPaste(w http.ResponseWriter, _ *http.Request) {
+	s.render(w, "new.html", pageData{})
 }
 
 func (s *server) createPaste(w http.ResponseWriter, r *http.Request) {
@@ -116,11 +120,11 @@ func (s *server) createPaste(w http.ResponseWriter, r *http.Request) {
 		writeError(w, "paste must be 100 KB or smaller", http.StatusRequestEntityTooLarge)
 		return
 	}
-	ttl, ok := allowedTTLs[request.TTLSeconds]
-	if !ok {
-		writeError(w, "choose an expiry of 5 minutes, 1 hour, or 1 day", http.StatusBadRequest)
+	if request.TTLSeconds < minTTLSeconds || request.TTLSeconds > maxTTLSeconds {
+		writeError(w, "choose an expiry between 1 minute and 30 days", http.StatusBadRequest)
 		return
 	}
+	ttl := time.Duration(request.TTLSeconds) * time.Second
 	id, err := s.store.create(request.Body, ttl, request.BurnAfterRead)
 	if err != nil {
 		log.Printf("create paste: %v", err)
