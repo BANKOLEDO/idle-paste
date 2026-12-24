@@ -7,76 +7,25 @@
   <title>idle paste — a pastebin that dies when you stop looking</title>
   <meta name="description" content="A pastebin whose clock only runs while nobody's looking. Every read resets it.">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/create.js" defer></script>
-  <script src="/assets/idle.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <header class="mast">
-      <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <div class="mast-right">
-        <span class="mast-status"><i class="pulse" aria-hidden="true"></i><span id="mast-state">watching</span></span>
-        <a class="pill-link" href="/self-host">self-host</a>
-      </div>
-    </header>
+  <header class="mast">
+    <a class="brand" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="48" height="48"></a>
+    <div class="mast-right">
+      <span class="mast-status"><i class="pulse" aria-hidden="true"></i><span id="mast-state">watching</span></span>
+      <a class="pill-link" href="/self-host">self-host</a>
+    </div>
+  </header>
 
-    <section class="hero" aria-labelledby="headline">
-      <p class="announce"><span class="announce-dot" aria-hidden="true"></span>one binary · no accounts · no analytics</p>
-      <h1 id="headline">a pastebin that <em>dies</em><br>when you stop looking.</h1>
-
-      <form id="create-form" class="composer">
-        <label class="sr-only" for="paste-body">Paste text</label>
-        <textarea id="paste-body" name="body" maxlength="100000" placeholder="paste something…" required spellcheck="false"></textarea>
-
-        <div class="idle" id="idle-demo" data-phase="watched">
-          <div class="idle-top">
-            <span class="idle-state" id="idle-state" aria-live="polite">watched</span>
-            <span class="idle-count" id="idle-count">8.0s</span>
-          </div>
-          <div class="idle-track"><span class="idle-fill" id="idle-fill"></span></div>
-          <p class="idle-preview" id="idle-preview">a secret for someone, not for forever</p>
-        </div>
-
-        <div class="controls">
-          <fieldset class="ttl" aria-label="Idle window before it expires unread">
-            <legend>dies after</legend>
-            <label class="pill"><input type="radio" name="ttl" value="300"><span>5m</span></label>
-            <label class="pill"><input type="radio" name="ttl" value="3600" checked><span>1h</span></label>
-            <label class="pill"><input type="radio" name="ttl" value="86400"><span>1d</span></label>
-          </fieldset>
-
-          <label class="burn">
-            <input id="burn-after-read" type="checkbox" name="burn_after_read">
-            <span class="switch" aria-hidden="true"></span>
-            <span>burn after one read</span>
-          </label>
-
-          <button class="action" type="submit">create link</button>
-        </div>
-        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- states section removed, replaced by editorial rows -->
-
-    <section class="below">
-      <p class="rule"><strong>the clock only runs while nobody's looking.</strong> every read resets it. a link you forgot about quietly disappears — no cron, no cleanup, no "your paste expired" surprise.</p>
-
-      <section class="why" aria-label="Why this exists">
-        <p><strong>idle expiry, not wall-clock</strong> — timers kill your paste mid-conversation. this one waits until you're done.</p>
-        <p><strong>burn mode</strong> — one read, then it's gone. for keys, tokens, passwords.</p>
-        <p><strong>honest death</strong> — dead links say how they died. no bare 404s.</p>
-      </section>
-    </section>
-
-    <footer class="foot">
-      <p>open source · no accounts · no analytics · runs on one binary</p>
-      <nav aria-label="Footer">
-        <a href="/self-host">/self-host</a>
-      </nav>
-    </footer>
+  <main>
+    <h1>a pastebin that <em>dies</em><br>when you stop looking.</h1>
   </main>
+
+  <footer class="foot">
+    <p>open source · no accounts · no analytics · runs on one binary</p>
+    <nav aria-label="Footer"><a href="/self-host">/self-host</a></nav>
+  </footer>
 </body>
 </html>
