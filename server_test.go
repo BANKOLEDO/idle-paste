@@ -21,6 +21,15 @@ func TestLandingAndPasteFlow(t *testing.T) {
 	if landing.Code != http.StatusOK || !strings.Contains(landing.Body.String(), "a pastebin that dies") {
 		t.Fatalf("landing response = %d, want the functional paste page", landing.Code)
 	}
+	if strings.Contains(landing.Body.String(), `id="paste-body"`) {
+		t.Fatal("landing should not contain the paste box; it lives on /new")
+	}
+
+	newPage := httptest.NewRecorder()
+	handler.ServeHTTP(newPage, httptest.NewRequest(http.MethodGet, "/new", nil))
+	if newPage.Code != http.StatusOK || !strings.Contains(newPage.Body.String(), "create link") {
+		t.Fatalf("new page response = %d, want the paste form", newPage.Code)
+	}
 
 	requestBody, err := json.Marshal(createRequest{
 		Body:       "hello from the landing page",
@@ -118,6 +127,20 @@ func TestLinkScreenDoesNotConsumeBurnPaste(t *testing.T) {
 	handler.ServeHTTP(secondRead, httptest.NewRequest(http.MethodGet, readURL, nil))
 	if !strings.Contains(secondRead.Body.String(), "burned after its first read") {
 		t.Fatalf("second read did not return burned tombstone: %s", secondRead.Body.String())
+	}
+}
+
+func TestCreateAcceptsCustomExpiry(t *testing.T) {
+	pastes := testStore(t)
+	handler, err := newHandler(pastes, site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := `{"body":"text","ttl_seconds":7777}`
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/pastes", strings.NewReader(body)))
+	if response.Code != http.StatusCreated {
+		t.Fatalf("custom expiry response = %d: %s", response.Code, response.Body.String())
 	}
 }
 
