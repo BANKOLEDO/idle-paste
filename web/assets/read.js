@@ -36,14 +36,14 @@ if (!burnAfterRead) {
         return;
       }
       if (!response.ok) {
-        status.textContent = "connection lost — this copy stays on screen, but the clock isn't resetting anymore.";
+        status.textContent = "connection lost. this copy stays on screen, but the clock isn't resetting anymore.";
         return;
       }
       const result = await response.json();
       page.dataset.expiresAt = result.expires_at;
-      status.textContent = `watched — looking keeps it alive, expires in ${remainingLabel(result.expires_at)} if you stop.`;
+      status.textContent = `watched. looking keeps it alive, expires in ${remainingLabel(result.expires_at)} if you stop.`;
     } catch {
-      status.textContent = "offline — this copy stays on screen, but the clock isn't resetting while you're disconnected.";
+      status.textContent = "offline. this copy stays on screen, but the clock isn't resetting while you're disconnected.";
     }
   };
 
