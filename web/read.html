@@ -19,23 +19,23 @@
     <section class="paste-read">
       <div class="read-heading">
         {{if .Burn}}
-          <p><span class="st-gone">● gone</span> <span style="color:var(--muted)">— burned after this read</span></p>
+          <p><span class="st-gone">gone</span> <span style="color:var(--muted)">/ burned after this read</span></p>
         {{else}}
-          <p><span class="st-watched">● watched</span> <span style="color:var(--muted)">— you're looking, so it's alive</span></p>
+          <p><span class="st-watched">watched</span> <span style="color:var(--muted)">/ you are looking, so it is alive</span></p>
         {{end}}
       </div>
 
       <pre id="paste-content" tabindex="0">{{.Body}}</pre>
 
       <div class="read-actions">
-        <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}burned. the copy in the database is already wiped — this screen is the only one left, and reloading it gets the tombstone.{{else}}watched — expires in {{.Remaining}} if nobody looks again. keep this tab open and it keeps resetting.{{end}}</span>
+        <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}burned. the copy in the database is already wiped. this screen is the only one left, and reloading it gets the tombstone.{{else}}watched: expires in {{.Remaining}} if nobody looks again. keep this tab open and it keeps resetting.{{end}}</span>
         <button id="copy-paste" class="quiet-button" type="button">copy text</button>
       </div>
     </section>
 
     <footer class="footer">
       <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <span>temporary by design — <a href="/self-host">/self-host</a> to keep it off someone else's disk</span>
+      <span>temporary by design. <a href="/self-host">run your own</a> to keep it off someone else's disk</span>
     </footer>
   </main>
 </body>
