@@ -30,6 +30,24 @@ you read. Burn-after-one-read pastes are removed when opened. Expired and
 burned tombstones are kept for 30 days. Put the server behind HTTPS before
 exposing it to the public internet.
 
+## Deploy: Vercel frontend + Go API
+
+`vercel.json` serves the static frontend (`/`, `/new`, `/docs`, `/assets/*`) and
+client-rendered `/l/{id}` and `/p/{id}` pages, all from `web/`. The Go server is
+the API with CORS enabled.
+
+1. Deploy the Go server somewhere with a persistent disk (Fly.io, Render, VPS):
+   `go build -o idle-paste.exe .`, set `PORT` and `IDLE_PASTE_DB`, and set
+   `CORS_ORIGIN` to your Vercel origin (or leave unset to allow `*`).
+2. Edit `web/client/config.js` and set `window.IDLE_PASTE_API` to your Go API's
+   base URL, e.g. `https://api.example.com` (no trailing slash).
+3. Import the repo into Vercel and deploy; `vercel.json` rewrites
+   `/assets/config.js` to `web/client/config.js` so every page talks to the API.
+
+API endpoints: `POST /api/pastes`, `GET /api/pastes/{id}/link`,
+`GET /api/pastes/{id}`, `POST /api/pastes/{id}/heartbeat`. Preflight `OPTIONS`
+requests are answered automatically.
+
 ## Assets
 
 The state illustrations in `web/assets/doodles/` are Open Peeps characters by
