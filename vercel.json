@@ -1,0 +1,12 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/assets/config.js", "destination": "/web/client/config.js" },
+    { "source": "/assets/(.*)", "destination": "/web/assets/$1" },
+    { "source": "/", "destination": "/web/index.html" },
+    { "source": "/new", "destination": "/web/new.html" },
+    { "source": "/docs", "destination": "/web/docs.html" },
+    { "source": "/l/(.*)", "destination": "/web/client/link.html" },
+    { "source": "/p/(.*)", "destination": "/web/client/read.html" }
+  ]
+}
