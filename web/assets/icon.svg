@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Idle Paste">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 64 36" role="img" aria-label="Idle Paste">
   <title>idle paste</title>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 33C18 20 46 20 54 33C46 46 18 46 10 33Z" stroke="#E7E1D6" stroke-width="3.5"/>
-    <g class="flame">
-      <path d="M32 22C35 28 39 31 39 37C39 42 36 45 32 45C28 45 25 42 25 37C25 33 27.5 30.5 29.5 28C30 30.2 31 31.5 32.5 32C32 28.5 31.8 25.5 32 22Z" fill="#E07A4F"/>
-      <path d="M32 35C33.8 37.5 34.8 39.2 34.8 41C34.8 43 33.6 44.2 32 44.2C30.4 44.2 29.2 43 29.2 41C29.2 39.2 30.4 37.5 32 35Z" fill="#F2C07A"/>
-    </g>
-    <path class="lid" d="M10 33C18 20 46 20 54 33C46 28 18 28 10 33Z" fill="#141311" stroke="#E7E1D6" stroke-width="2"/>
+  <g fill="none" stroke="#E9E8E2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 32C14 16 50 16 60 32C50 48 14 48 4 32Z" stroke-width="6"/>
+    <path d="M32 20C36 27 40 31 40 37C40 42.5 36.4 45.5 32 45.5C27.6 45.5 24 42.5 24 37C24 32.8 26.5 29.6 28.8 26.4C29.9 29.4 31.1 31.6 32.8 32.9C32.2 28.2 32.1 24 32 20Z" fill="#E9E8E2" stroke="none"/>
   </g>
 </svg>
