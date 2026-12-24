@@ -3,36 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>gone — idle paste</title>
+  <meta name="theme-color" content="#0a0a0a">
+  <title>gone: idle paste</title>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-  <main class="flow-page gone-page">
+  <main class="flow-page">
     <header class="topline">
-      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
+      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="38" height="38"></a>
       <p class="top-note">this is the tombstone, not an error</p>
     </header>
 
     <section class="tombstone">
-      <img class="doodle" src="/assets/doodles/gone.svg" alt="" width="128" height="128">
-      <p class="state-label"><span class="st-gone">● gone</span>{{if eq .State "expired"}} <span style="color:var(--muted)">— expired unread</span>{{else if eq .State "burnt"}} <span style="color:var(--muted)">— burned after one read</span>{{else}} <span style="color:var(--muted)">— there's nothing behind this link</span>{{end}}</p>
-      {{if eq .State "expired"}}
-        <h1>nobody came back, so it expired.</h1>
-      {{else if eq .State "burnt"}}
-        <h1>someone opened it, so it's gone.</h1>
-      {{else}}
-        <h1>this link points at nothing.</h1>
-      {{end}}
+      <img class="mark-lg" src="/assets/icon.svg" alt="" width="72" height="72">
+      <p class="big-gone">gone<i>.</i></p>
+      <p class="state-label"><span class="st-gone">gone</span>{{if eq .State "expired"}} <span style="color:var(--muted)">/ expired unread</span>{{else if eq .State "burnt"}} <span style="color:var(--muted)">/ burned after one read</span>{{else}} <span style="color:var(--muted)">/ nothing behind this link</span>{{end}}</p>
       <p>{{.Reason}}</p>
-      <p>dead ends are the feature: this page just told you which death it was, instead of a bare 404.</p>
-      <a class="action" href="/">make another paste</a>
+      <p>Dead ends are the point. This page tells you which death it was instead of a bare 404.</p>
+      <a class="btn-white" href="/">Make another paste</a>
     </section>
 
     <footer class="footer">
-      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <span>temporary by design — <a href="/self-host">/self-host</a> to keep it off someone else's disk</span>
+      <span>Temporary by design. <a href="/self-host">Run your own</a> to keep pastes off someone else's disk.</span>
+      <a href="/">New paste</a>
     </footer>
   </main>
 </body>
