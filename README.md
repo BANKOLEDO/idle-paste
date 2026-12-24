@@ -14,6 +14,16 @@ Open [http://localhost:8080](http://localhost:8080). The server uses
 `idle-paste.db` in the current directory; set `IDLE_PASTE_DB` to change it and
 `PORT` to change the default port `8080`.
 
+## Develop (auto-restart)
+
+```powershell
+.\dev.bat
+```
+
+Double-click `dev.bat` instead if PowerShell blocks `dev.ps1` (execution policy).
+
+Rebuilds and restarts on every edit (via [Air](https://github.com/air-verse/air); installs itself the first time). `go run .` compiles a fresh temp exe each run, which makes Windows Firewall prompt every time — avoid it for dev. Instead, once, run `.\dev-firewall.ps1` in PowerShell as Administrator to allow this project's `idle-paste.exe`; Air rebuilds that same path, so the prompt never repeats.
+
 Build a self-contained executable with `go build -o idle-paste.exe .`. Reads
 reset the selected idle window; an open, visible paste page refreshes it while
 you read. Burn-after-one-read pastes are removed when opened. Expired and
