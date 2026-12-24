@@ -1,0 +1,32 @@
+root = "."
+testdata_dir = "testdata"
+tmp_dir = "tmp"
+
+[build]
+  bin = "./idle-paste.exe"
+  cmd = "go build -o idle-paste.exe ."
+  delay = 600
+  exclude_dir = ["tmp", "testdata"]
+  include_ext = ["go", "css", "js", "html", "svg"]
+  kill_delay = "500ms"
+  poll = true
+  poll_interval = 500
+  rerun = false
+  send_interrupt = true
+
+[color]
+  main = "magenta"
+  watcher = "yellow"
+  build = "yellow"
+  runner = "green"
+  app = "cyan"
+
+[log]
+  time = false
+
+[misc]
+  clean_on_exit = true
+
+[screen]
+  clear_on_rebuild = false
+  keep_scroll = true
