@@ -17,7 +17,10 @@ copyButton.addEventListener("click", async () => {
 });
 
 function remainingLabel(expiresAt) {
-  const minutes = Math.max(1, Math.round((Date.parse(expiresAt) - Date.now()) / 60_000));
+  const minutes = Math.max(
+    1,
+    Math.round((Date.parse(expiresAt) - Date.now()) / 60_000),
+  );
   if (minutes < 60) return `${minutes}m`;
   if (minutes < 1440) return `${Math.max(1, Math.round(minutes / 60))}h`;
   return "1d";
@@ -27,23 +30,28 @@ if (!burnAfterRead) {
   const refresh = async () => {
     if (document.visibilityState !== "visible") return;
     try {
-      const response = await fetch(`/api/pastes/${encodeURIComponent(page.dataset.id)}/heartbeat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetch(
+        `/api/pastes/${encodeURIComponent(page.dataset.id)}/heartbeat`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        },
+      );
       if (response.status === 410) {
         window.location.replace(`/p/${encodeURIComponent(page.dataset.id)}`);
         return;
       }
       if (!response.ok) {
-        status.textContent = "connection lost. this copy stays on screen, but the clock isn't resetting anymore.";
+        status.textContent =
+          "connection lost. this copy stays on screen, but the clock isn't resetting anymore.";
         return;
       }
       const result = await response.json();
       page.dataset.expiresAt = result.expires_at;
       status.textContent = `watched. looking keeps it alive, expires in ${remainingLabel(result.expires_at)} if you stop.`;
     } catch {
-      status.textContent = "offline. this copy stays on screen, but the clock isn't resetting while you're disconnected.";
+      status.textContent =
+        "offline. this copy stays on screen, but the clock isn't resetting while you're disconnected.";
     }
   };
 
