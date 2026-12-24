@@ -8,8 +8,8 @@ shareURL.textContent = absoluteURL;
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(absoluteURL);
-    feedback.textContent = "copied. send it — the clock's already running.";
+    feedback.textContent = "copied. send it now. the clock's already running.";
   } catch {
-    feedback.textContent = "couldn't copy automatically — select the link above and copy it by hand.";
+    feedback.textContent = "could not copy automatically. select the link above and copy it by hand.";
   }
 });
