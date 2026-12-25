@@ -7,13 +7,13 @@ const burnAfterRead = page.dataset.burn === "true";
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(content.textContent);
-    copyButton.textContent = "copied";
+    window.showToast("copied.", "success");
   } catch {
-    copyButton.textContent = "copy it by hand";
+    window.showToast(
+      "could not copy automatically. select the text and copy it by hand.",
+      "error",
+    );
   }
-  window.setTimeout(() => {
-    copyButton.textContent = "copy text";
-  }, 1800);
 });
 
 function remainingLabel(expiresAt) {
@@ -42,16 +42,20 @@ if (!burnAfterRead) {
         return;
       }
       if (!response.ok) {
-        status.textContent =
-          "connection lost. this copy stays on screen, but the clock isn't resetting anymore.";
+        window.showToast(
+          "connection lost. this copy stays on screen, but the clock isn't resetting anymore.",
+          "error",
+        );
         return;
       }
       const result = await response.json();
       page.dataset.expiresAt = result.expires_at;
       status.textContent = `watched. looking keeps it alive, expires in ${remainingLabel(result.expires_at)} if you stop.`;
     } catch {
-      status.textContent =
-        "offline. this copy stays on screen, but the clock isn't resetting while you're disconnected.";
+      window.showToast(
+        "offline. this copy stays on screen, but the clock isn't resetting while you're disconnected.",
+        "error",
+      );
     }
   };
 
