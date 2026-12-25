@@ -1,76 +1,184 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f4f1">
-  <title>new: idle paste</title>
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/config.js" defer></script>
-  <script src="/assets/create.js" defer></script>
-</head>
-<body class="home page-new">
-  <div class="bg-rings" aria-hidden="true"><span class="ring ring-left"></span><span class="ring ring-right"></span></div>
-  <header class="pill-nav">
-    <span class="pill status-pill"><span class="live-dot" aria-hidden="true"></span><span class="status-tag">a pastebin that dies</span></span>
-    <nav class="pill center-pill" aria-label="Primary">
-      <a class="logo-badge" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-      <a href="/new">new</a>
-    </nav>
-    <a class="pill action-pill" href="/docs"><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span><span>docs</span></a>
-  </header>
-
-  <main class="hero new-page">
-    <span class="sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"/></svg></span>
-    <span class="sparkle sparkle-br" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span>
-
-    <div class="new-head">
-      <p class="micro new-eyebrow">new paste</p>
-      <h1 class="new-title">paste it. <span class="new-title-accent">let it die.</span></h1>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>new: idle paste</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/config.js" defer></script>
+    <script src="/assets/toast.js" defer></script>
+    <script src="/assets/create.js" defer></script>
+  </head>
+  <body class="home page-new">
+    <div class="bg-rings" aria-hidden="true">
+      <span class="ring ring-left"></span><span class="ring ring-right"></span>
     </div>
+    <header class="pill-nav">
+      <span class="pill status-pill"
+        ><span class="live-dot" aria-hidden="true"></span
+        ><span class="status-tag">a pastebin that dies</span></span
+      >
+      <nav class="pill center-pill" aria-label="Primary">
+        <a class="logo-badge" href="/" aria-label="Idle Paste home"
+          ><img
+            class="mark"
+            src="/assets/icon.svg"
+            alt=""
+            width="22"
+            height="22"
+        /></a>
+        <a href="/new">new</a>
+      </nav>
+      <a class="pill action-pill" href="/docs"
+        ><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span
+        ><span>docs</span></a
+      >
+    </header>
 
-    <form id="create-form" class="pastebox" aria-label="Create a paste">
-      <img class="doodle-sticker" src="/assets/doodles/watched.svg" alt="" width="92" height="92" loading="lazy">
-      <label class="sr-only" for="paste-body">Paste text</label>
-      <textarea id="paste-body" name="body" maxlength="100000" placeholder="type here&hellip;" required spellcheck="false"></textarea>
+    <main class="hero new-page">
+      <span class="sparkle" aria-hidden="true"
+        ><svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"
+          /></svg
+      ></span>
+      <span class="sparkle sparkle-br" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        >
+          <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" /></svg
+      ></span>
 
-      <div class="pastebox-row">
-        <div class="pastebox-left">
-          <fieldset class="ttl" aria-label="How long it can sit unread">
-            <label class="detent"><input type="radio" name="ttl" value="300"><span>5m</span></label>
-            <label class="detent"><input type="radio" name="ttl" value="3600" checked><span>1h</span></label>
-            <label class="detent"><input type="radio" name="ttl" value="86400"><span>1d</span></label>
-            <label class="detent"><input type="radio" name="ttl" value="custom"><span>custom</span></label>
-          </fieldset>
-
-          <label class="burn">
-            <input id="burn-after-read" type="checkbox" name="burn_after_read">
-            <span class="box" aria-hidden="true"></span>
-            <span>burn after one read</span>
-          </label>
-        </div>
-
-        <button class="create-btn" type="submit"><span class="create-label">create link</span><span class="arrow-badge" aria-hidden="true">&rarr;</span></button>
+      <div class="new-head">
+        <p class="micro new-eyebrow">new paste</p>
+        <h1 class="new-title">
+          paste it. <span class="new-title-accent">let it die.</span>
+        </h1>
       </div>
-      <div class="custom-panel" id="custom-ttl" hidden>
-        <span class="micro custom-label">custom expiry</span>
-        <div class="custom-controls">
-          <button type="button" class="step-btn" id="custom-minus" aria-label="Decrease amount">&minus;</button>
-          <input type="number" id="custom-amount" value="30" min="1" aria-label="Custom amount">
-          <button type="button" class="step-btn" id="custom-plus" aria-label="Increase amount">+</button>
-          <span class="unit-seg" role="radiogroup" aria-label="Custom unit">
-            <label class="detent unit-detent"><input type="radio" name="custom-unit" value="60" checked><span>min</span></label>
-            <label class="detent unit-detent"><input type="radio" name="custom-unit" value="3600"><span>hrs</span></label>
-            <label class="detent unit-detent"><input type="radio" name="custom-unit" value="86400"><span>days</span></label>
-          </span>
-        </div>
-        <span class="custom-preview" id="custom-preview">&asymp; 30m</span>
-      </div>
-      <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-    </form>
 
-  </main>
-</body>
+      <form id="create-form" class="pastebox" aria-label="Create a paste">
+        <img
+          class="doodle-sticker"
+          src="/assets/doodles/watched.svg"
+          alt=""
+          width="92"
+          height="92"
+          loading="lazy"
+        />
+        <label class="sr-only" for="paste-body">Paste text</label>
+        <textarea
+          id="paste-body"
+          name="body"
+          maxlength="100000"
+          placeholder="type here&hellip;"
+          required
+          spellcheck="false"
+        ></textarea>
+
+        <div class="pastebox-row">
+          <div class="pastebox-left">
+            <fieldset class="ttl" aria-label="How long it can sit unread">
+              <label class="detent"
+                ><input type="radio" name="ttl" value="300" /><span
+                  >5m</span
+                ></label
+              >
+              <label class="detent"
+                ><input type="radio" name="ttl" value="3600" checked /><span
+                  >1h</span
+                ></label
+              >
+              <label class="detent"
+                ><input type="radio" name="ttl" value="86400" /><span
+                  >1d</span
+                ></label
+              >
+              <label class="detent"
+                ><input type="radio" name="ttl" value="custom" /><span
+                  >custom</span
+                ></label
+              >
+            </fieldset>
+
+            <label class="burn">
+              <input
+                id="burn-after-read"
+                type="checkbox"
+                name="burn_after_read"
+              />
+              <span class="box" aria-hidden="true"></span>
+              <span>burn after one read</span>
+            </label>
+          </div>
+
+          <button class="create-btn" type="submit">
+            <span class="create-label">create link</span
+            ><span class="arrow-badge" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+        <div class="custom-panel" id="custom-ttl" hidden>
+          <span class="micro custom-label">custom expiry</span>
+          <div class="custom-controls">
+            <button
+              type="button"
+              class="step-btn"
+              id="custom-minus"
+              aria-label="Decrease amount"
+            >
+              &minus;
+            </button>
+            <input
+              type="number"
+              id="custom-amount"
+              value="30"
+              min="1"
+              aria-label="Custom amount"
+            />
+            <button
+              type="button"
+              class="step-btn"
+              id="custom-plus"
+              aria-label="Increase amount"
+            >
+              +
+            </button>
+            <span class="unit-seg" role="radiogroup" aria-label="Custom unit">
+              <label class="detent unit-detent"
+                ><input
+                  type="radio"
+                  name="custom-unit"
+                  value="60"
+                  checked
+                /><span>min</span></label
+              >
+              <label class="detent unit-detent"
+                ><input type="radio" name="custom-unit" value="3600" /><span
+                  >hrs</span
+                ></label
+              >
+              <label class="detent unit-detent"
+                ><input type="radio" name="custom-unit" value="86400" /><span
+                  >days</span
+                ></label
+              >
+            </span>
+          </div>
+          <span class="custom-preview" id="custom-preview">≈ 30m</span>
+        </div>
+      </form>
+    </main>
+  </body>
 </html>
