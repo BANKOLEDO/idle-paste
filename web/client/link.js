@@ -12,10 +12,15 @@ openLink.href = "/p/" + id;
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(absoluteURL);
-    feedback.textContent = "copied. send it now. the clock's already running.";
+    window.showToast(
+      "copied. send it now. the clock's already running.",
+      "success",
+    );
   } catch {
-    feedback.textContent =
-      "could not copy automatically. select the link above and copy it by hand.";
+    window.showToast(
+      "could not copy automatically. select the link above and copy it by hand.",
+      "error",
+    );
   }
 });
 
@@ -47,7 +52,9 @@ copyButton.addEventListener("click", async () => {
       }
     }
   } catch {
-    feedback.textContent =
-      "could not reach the server. the link is still ready to send.";
+    window.showToast(
+      "could not reach the server. the link is still ready to send.",
+      "error",
+    );
   }
 })();
