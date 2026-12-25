@@ -1,9 +1,25 @@
 const form = document.querySelector("#create-form");
 const textarea = document.querySelector("#paste-body");
-const message = document.querySelector("#form-message");
 const button = form.querySelector("button[type=submit]");
 const label = button.querySelector(".create-label");
 const customTtl = document.querySelector("#custom-ttl");
+
+const dryInk = () => {
+  form.classList.remove("is-typing");
+  textarea.classList.remove("is-typing");
+};
+
+textarea.addEventListener("input", () => {
+  textarea.classList.remove("key-tap");
+  void textarea.offsetWidth;
+  textarea.classList.add("key-tap");
+  form.classList.add("is-typing");
+  textarea.classList.add("is-typing");
+  window.clearTimeout(form._typeTimer);
+  form._typeTimer = window.setTimeout(dryInk, 420);
+});
+
+textarea.addEventListener("blur", dryInk);
 if (customTtl) {
   form.elements.ttl.forEach((radio) => {
     radio.addEventListener("change", () => {
@@ -41,7 +57,6 @@ if (customTtl) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  message.textContent = "";
   button.disabled = true;
   if (label) label.textContent = "creating...";
 
@@ -56,8 +71,10 @@ form.addEventListener("submit", async (event) => {
       ttlSeconds < 60 ||
       ttlSeconds > 2592000
     ) {
-      message.textContent =
-        "custom expiry must be between 1 minute and 30 days";
+      window.showToast(
+        "custom expiry must be between 1 minute and 30 days",
+        "error",
+      );
       button.disabled = false;
       if (label) label.textContent = "create link";
       return;
@@ -79,14 +96,18 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      message.textContent =
-        result.error || "Could not create it. Your text is still in the box.";
+      window.showToast(
+        result.error || "Could not create it. Your text is still in the box.",
+        "error",
+      );
       return;
     }
     window.location.assign(result.url);
   } catch {
-    message.textContent =
-      "Could not reach the server. Your text never left this tab.";
+    window.showToast(
+      "Could not reach the server. Your text never left this tab.",
+      "error",
+    );
   } finally {
     button.disabled = false;
     if (label) label.textContent = "create link";
