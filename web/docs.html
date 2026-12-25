@@ -1,100 +1,238 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f4f1">
-  <title>/docs: idle paste</title>
-  <meta name="description" content="How Idle Paste works, in plain words: running it, making pastes, reading, dying, and the API.">
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-</head>
-<body class="home">
-  <div class="bg-rings" aria-hidden="true"><span class="ring ring-left"></span><span class="ring ring-right"></span></div>
-  <header class="pill-nav">
-    <span class="pill status-pill"><span class="live-dot" aria-hidden="true"></span><span class="status-tag">a pastebin that dies</span></span>
-    <nav class="pill center-pill" aria-label="Primary">
-      <a class="logo-badge" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-      <a href="/new">new</a>
-    </nav>
-    <a class="pill action-pill" href="/docs"><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span><span>docs</span></a>
-  </header>
-
-  <main class="docs">
-    <span class="sparkle docs-sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"/></svg></span>
-
-    <div class="docs-head">
-      <p class="micro docs-eyebrow">/docs</p>
-      <h1 class="docs-title"><span class="hline"><span class="hline-in">how <span class="inline-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><rect x="9" y="2.5" width="6" height="2.4" rx="1.2"/><rect x="3" y="6" width="18" height="2.8" rx="1.4"/><path d="M6 10.5h12l-1.1 9.2a2.4 2.4 0 0 1-2.4 2.1H9.5a2.4 2.4 0 0 1-2.4-2.1L6 10.5zm3.8 2.5v5.4h1.5V13H9.8zm4.4 0v5.4h1.5V13h-1.5z"/></svg></span> it works</span></span></h1>
-      <p class="docs-sub">You paste text. You get a link. If nobody opens it, the text deletes itself.</p>
-      <nav class="docs-toc" aria-label="Documentation sections">
-        <a href="#run">run it</a>
-        <a href="#make">make a paste</a>
-        <a href="#reading">reading</a>
-        <a href="#dies">when it dies</a>
-        <a href="#developers">developers</a>
-      </nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>/docs: idle paste</title>
+    <meta
+      name="description"
+      content="How Idle Paste works, in plain words: running it, making pastes, reading, dying, and the API."
+    />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
+  <body class="home">
+    <div class="bg-rings" aria-hidden="true">
+      <span class="ring ring-left"></span><span class="ring ring-right"></span>
     </div>
+    <header class="pill-nav">
+      <span class="pill status-pill"
+        ><span class="live-dot" aria-hidden="true"></span
+        ><span class="status-tag">a pastebin that dies</span></span
+      >
+      <nav class="pill center-pill" aria-label="Primary">
+        <a class="logo-badge" href="/" aria-label="Idle Paste home"
+          ><img
+            class="mark"
+            src="/assets/icon.svg"
+            alt=""
+            width="22"
+            height="22"
+        /></a>
+        <a href="/new">new</a>
+      </nav>
+      <a class="pill action-pill" href="/docs"
+        ><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span
+        ><span>docs</span></a
+      >
+    </header>
 
-    <section class="doc-card" id="run">
-      <h2><span class="doc-num">01</span> run it</h2>
-      <p>Install Go, run one command, open the address in your browser:</p>
-      <div class="terminal" aria-label="Commands">
-        <div><span class="cmd">$ go run .</span></div>
-        <div class="dim">then open http://localhost:8080</div>
+    <main class="docs">
+      <span class="sparkle docs-sparkle" aria-hidden="true"
+        ><svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"
+          /></svg
+      ></span>
+
+      <div class="docs-head">
+        <p class="micro docs-eyebrow">/docs</p>
+        <h1 class="docs-title">
+          <span class="hline"
+            ><span class="hline-in"
+              >how
+              <span class="inline-arrow" aria-hidden="true"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  fill-rule="evenodd"
+                >
+                  <rect x="9" y="2.5" width="6" height="2.4" rx="1.2" />
+                  <rect x="3" y="6" width="18" height="2.8" rx="1.4" />
+                  <path
+                    d="M6 10.5h12l-1.1 9.2a2.4 2.4 0 0 1-2.4 2.1H9.5a2.4 2.4 0 0 1-2.4-2.1L6 10.5zm3.8 2.5v5.4h1.5V13H9.8zm4.4 0v5.4h1.5V13h-1.5z"
+                  /></svg
+              ></span>
+              it works</span
+            ></span
+          >
+        </h1>
+        <p class="docs-sub">
+          You paste text. You get a link. If nobody opens it, the text deletes
+          itself.
+        </p>
+        <nav class="docs-toc" aria-label="Documentation sections">
+          <a href="#run">run it</a>
+          <a href="#make">make a paste</a>
+          <a href="#reading">reading</a>
+          <a href="#dies">when it dies</a>
+          <a href="#developers">developers</a>
+        </nav>
       </div>
-      <p>Pastes are stored in <span class="inline-code">idle-paste.db</span> beside the program. Copy that file to back up. Delete it and the pastes are gone. Change the port with <span class="inline-code">PORT</span>. Change the file name or place with <span class="inline-code">IDLE_PASTE_DB</span>. If other people will use it over the internet, put HTTPS in front first.</p>
-    </section>
 
-    <section class="doc-card" id="make">
-      <h2><span class="doc-num">02</span> make a paste</h2>
-      <p>Go to <a href="/new">/new</a>. Write your text. Choose how long it may wait before anyone opens it: 5 minutes, 1 hour, 1 day, or your own time from 1 minute to 30 days. Press create link and send the link you get.</p>
-      <p>Text can be up to 100 KB. You can also turn on <strong>burn after read</strong>. Then the first person who opens and reads it sees it once, and it is deleted right after. The share page itself does not use it up. Only reading does.</p>
-    </section>
+      <section class="doc-card" id="run">
+        <h2><span class="doc-num">01</span> run it</h2>
+        <p>Install Go, run one command, open the address in your browser:</p>
+        <div class="terminal" aria-label="Commands">
+          <div><span class="cmd">$ go run .</span></div>
+          <div class="dim">then open http://localhost:8080</div>
+        </div>
+        <p>
+          Pastes are stored in
+          <span class="inline-code">idle-paste.db</span> beside the program.
+          Copy that file to back up. Delete it and the pastes are gone. Change
+          the port with <span class="inline-code">PORT</span>. Change the file
+          name or place with <span class="inline-code">IDLE_PASTE_DB</span>. If
+          other people will use it over the internet, put HTTPS in front first.
+        </p>
+      </section>
 
-    <section class="doc-card" id="reading">
-      <h2><span class="doc-num">03</span> reading</h2>
-      <p>When somebody opens the reading page, the full time starts again. While that tab stays open and visible, the page refreshes the time every 20 seconds. Leave it open and the paste stays alive. Close it, or switch away for longer than the time window, and the paste dies.</p>
-      <p>The server also checks every minute and deletes pastes whose time has run out.</p>
-    </section>
+      <section class="doc-card" id="make">
+        <h2><span class="doc-num">02</span> make a paste</h2>
+        <p>
+          Go to <a href="/new">/new</a>. Write your text. Choose how long it may
+          wait before anyone opens it: 5 minutes, 1 hour, 1 day, or your own
+          time from 1 minute to 30 days. Press create link and send the link you
+          get.
+        </p>
+        <p>
+          Text can be up to 100 KB. You can also turn on
+          <strong>burn after read</strong>. Then the first person who opens and
+          reads it sees it once, and it is deleted right after. The share page
+          itself does not use it up. Only reading does.
+        </p>
+      </section>
 
-    <section class="doc-card" id="dies">
-      <h2><span class="doc-num">04</span> when it dies</h2>
-      <div class="mini-row">
-        <div class="mini-card mini-live">
-          <img src="/assets/doodles/live.svg" alt="" width="56" height="56" loading="lazy">
-          <b>live</b>
-          <p>Made, not opened yet.</p>
+      <section class="doc-card" id="reading">
+        <h2><span class="doc-num">03</span> reading</h2>
+        <p>
+          When somebody opens the reading page, the full time starts again.
+          While that tab stays open and visible, the page refreshes the time
+          every 20 seconds. Leave it open and the paste stays alive. Close it,
+          or switch away for longer than the time window, and the paste dies.
+        </p>
+        <p>
+          The server also checks every minute and deletes pastes whose time has
+          run out.
+        </p>
+      </section>
+
+      <section class="doc-card" id="dies">
+        <h2><span class="doc-num">04</span> when it dies</h2>
+        <div class="mini-row">
+          <div class="mini-card mini-live">
+            <img
+              src="/assets/doodles/live.svg"
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            <b>live</b>
+            <p>Made, not opened yet.</p>
+          </div>
+          <div class="mini-card mini-watched">
+            <img
+              src="/assets/doodles/watched.svg"
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            <b>watched</b>
+            <p>Opened. Reading keeps resetting its time.</p>
+          </div>
+          <div class="mini-card mini-gone">
+            <img
+              src="/assets/doodles/gone.svg"
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+            />
+            <b>gone</b>
+            <p>Deleted. The link tells you why.</p>
+          </div>
         </div>
-        <div class="mini-card mini-watched">
-          <img src="/assets/doodles/watched.svg" alt="" width="56" height="56" loading="lazy">
-          <b>watched</b>
-          <p>Opened. Reading keeps resetting its time.</p>
+        <p>
+          A dead link shows a short note saying why it died: it waited too long,
+          or it was burnt after one read, or the link is wrong. The note stays
+          for 30 days. After that it is deleted too, and the link looks like it
+          never existed.
+        </p>
+      </section>
+
+      <section class="doc-card" id="developers">
+        <h2><span class="doc-num">05</span> developers</h2>
+        <p>Create a paste without the website:</p>
+        <div class="codeblock">
+          curl -X POST http://localhost:8080/api/pastes \ -H
+          <span class="k">"Content-Type: application/json"</span> \ -d
+          <span class="k"
+            >'{"body":"hello","ttl_seconds":3600,"burn_after_read":false}'</span
+          >
+
+          <span class="c"># reply:</span> {<span class="k">"url"</span>:
+          <span class="k">"/l/abcDEF1234567890"</span>}
         </div>
-        <div class="mini-card mini-gone">
-          <img src="/assets/doodles/gone.svg" alt="" width="56" height="56" loading="lazy">
-          <b>gone</b>
-          <p>Deleted. The link tells you why.</p>
+        <p>
+          <span class="inline-code">body</span> is the text (max 100 KB, cannot
+          be empty). <span class="inline-code">ttl_seconds</span> is the waiting
+          time in seconds, from 60 to 2592000.
+          <span class="inline-code">burn_after_read</span> is true or false.
+        </p>
+        <p>
+          An open reading page refreshes its paste every 20 seconds with
+          <span class="inline-code">POST /api/pastes/{id}/heartbeat</span>. It
+          replies with the new end time. If the paste already died, it replies
+          410. If the id does not exist, 404.
+        </p>
+        <p>
+          While developing, run
+          <span class="inline-code">.\dev.bat</span> instead of
+          <span class="inline-code">go run .</span> — it restarts the server on
+          every save, and run
+          <span class="inline-code">.\dev-firewall.ps1</span> once as
+          Administrator so Windows stops asking about the firewall. Tests:
+          <span class="inline-code">go test ./...</span>.
+        </p>
+      </section>
+
+      <div class="docs-foot">
+        <div class="docs-specs">
+          <span class="spec spec-no"
+            ><i aria-hidden="true">&times;</i>no accounts</span
+          >
+          <span class="spec spec-no"
+            ><i aria-hidden="true">&times;</i>no analytics</span
+          >
+          <span class="spec spec-yes"
+            ><i aria-hidden="true">&#10003;</i>one binary</span
+          >
         </div>
+        <a class="docs-cta" href="/new"
+          >make a paste
+          <span class="docs-cta-arrow" aria-hidden="true">&rarr;</span></a
+        >
       </div>
-      <p>A dead link shows a short note saying why it died: it waited too long, or it was burnt after one read, or the link is wrong. The note stays for 30 days. After that it is deleted too, and the link looks like it never existed.</p>
-    </section>
-
-    <section class="doc-card" id="developers">
-      <h2><span class="doc-num">05</span> developers</h2>
-      <p>Create a paste without the website:</p>
-      <div class="codeblock">curl -X POST http://localhost:8080/api/pastes \
-  -H <span class="k">"Content-Type: application/json"</span> \
-  -d <span class="k">'{"body":"hello","ttl_seconds":3600,"burn_after_read":false}'</span>
-
-<span class="c"># reply:</span> {<span class="k">"url"</span>: <span class="k">"/l/abcDEF1234567890"</span>}</div>
-      <p><span class="inline-code">body</span> is the text (max 100 KB, cannot be empty). <span class="inline-code">ttl_seconds</span> is the waiting time in seconds, from 60 to 2592000. <span class="inline-code">burn_after_read</span> is true or false.</p>
-      <p>An open reading page refreshes its paste every 20 seconds with <span class="inline-code">POST /api/pastes/{id}/heartbeat</span>. It replies with the new end time. If the paste already died, it replies 410. If the id does not exist, 404.</p>
-      <p>While developing, run <span class="inline-code">.\dev.bat</span> instead of <span class="inline-code">go run .</span> — it restarts the server on every save, and run <span class="inline-code">.\dev-firewall.ps1</span> once as Administrator so Windows stops asking about the firewall. Tests: <span class="inline-code">go test ./...</span>.</p>
-    </section>
-
-    <p class="docs-foot">no accounts / no analytics / one binary &middot; <a href="/new">make a paste</a></p>
-  </main>
-</body>
+    </main>
+  </body>
 </html>
