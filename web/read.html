@@ -1,51 +1,112 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f4f1">
-  <title>your paste: idle paste</title>
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/read.js" defer></script>
-</head>
-<body class="home">
-  <div class="bg-rings" aria-hidden="true"><span class="ring ring-left"></span><span class="ring ring-right"></span></div>
-  <header class="pill-nav">
-    <span class="pill status-pill"><span class="live-dot" aria-hidden="true"></span><span class="status-tag">a pastebin that dies</span></span>
-    <nav class="pill center-pill" aria-label="Primary">
-      <a class="logo-badge" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-      <a href="/new">new</a>
-    </nav>
-    <a class="pill action-pill" href="/docs"><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span><span>docs</span></a>
-  </header>
-
-  <main class="flow-page read-page" data-id="{{.ID}}" data-burn="{{.Burn}}" data-expires-at="{{.ExpiresAt}}">
-    <span class="sparkle flow-sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"/></svg></span>
-
-    <div class="read-heading">
-      {{if .Burn}}
-        <span class="st-gone">gone</span> <span class="read-heading-sub">/ burned after this read</span>
-      {{else}}
-        <span class="st-watched">watched</span> <span class="read-heading-sub">/ you are looking, so it is alive</span>
-      {{end}}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>your paste: idle paste</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/toast.js" defer></script>
+    <script src="/assets/read.js" defer></script>
+  </head>
+  <body class="home">
+    <div class="bg-rings" aria-hidden="true">
+      <span class="ring ring-left"></span><span class="ring ring-right"></span>
     </div>
+    <header class="pill-nav">
+      <span class="pill status-pill"
+        ><span class="live-dot" aria-hidden="true"></span
+        ><span class="status-tag">a pastebin that dies</span></span
+      >
+      <nav class="pill center-pill" aria-label="Primary">
+        <a class="logo-badge" href="/" aria-label="Idle Paste home"
+          ><img
+            class="mark"
+            src="/assets/icon.svg"
+            alt=""
+            width="22"
+            height="22"
+        /></a>
+        <a href="/new">new</a>
+      </nav>
+      <a class="pill action-pill" href="/docs"
+        ><span>v1.0</span><span class="pill-sep" aria-hidden="true"></span
+        ><span>docs</span></a
+      >
+    </header>
 
-    <div class="paste-card">
-      <img class="doodle-sticker" src="{{if .Burn}}/assets/doodles/gone.svg{{else}}/assets/doodles/watched.svg{{end}}" alt="" width="72" height="72">
-      <pre id="paste-content" tabindex="0">{{.Body}}</pre>
-    </div>
+    <main
+      class="flow-page read-page"
+      data-id="{{.ID}}"
+      data-burn="{{.Burn}}"
+      data-expires-at="{{.ExpiresAt}}"
+    >
+      <span class="sparkle flow-sparkle" aria-hidden="true"
+        ><svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z"
+          /></svg
+      ></span>
 
-    <div class="read-actions">
-      <span id="paste-status" class="read-status" role="status" aria-live="polite">{{if .Burn}}burned. the copy in the database is already wiped. this screen is the only one left, and reloading it gets the tombstone.{{else}}watched: expires in {{.Remaining}} if nobody looks again. keep this tab open and it keeps resetting.{{end}}</span>
-      <button id="copy-paste" class="btn-white" type="button">copy text</button>
-    </div>
+      <div class="read-heading">
+        {{if .Burn}}
+        <span class="st-gone">gone</span>
+        <span class="read-heading-sub">/ burned after this read</span>
+        {{else}}
+        <span class="st-watched">watched</span>
+        <span class="read-heading-sub">/ you are looking, so it is alive</span>
+        {{end}}
+      </div>
 
-    <footer class="footer">
-      <a class="wordmark" href="/" aria-label="Idle Paste home"><img class="mark" src="/assets/icon.svg" alt="" width="30" height="30"></a>
-      <span>temporary by design. <a href="/docs">run your own</a> to keep it off someone else's disk</span>
-    </footer>
-  </main>
-</body>
+      <div class="paste-card">
+        <img
+          class="doodle-sticker"
+          src="{{if .Burn}}/assets/doodles/gone.svg{{else}}/assets/doodles/watched.svg{{end}}"
+          alt=""
+          width="72"
+          height="72"
+        />
+        <pre id="paste-content" tabindex="0">{{.Body}}</pre>
+      </div>
+
+      <div class="read-actions">
+        <span
+          id="paste-status"
+          class="read-status"
+          role="status"
+          aria-live="polite"
+          >{{if .Burn}}burned. the copy in the database is already wiped. this
+          screen is the only one left, and reloading it gets the
+          tombstone.{{else}}watched: expires in {{.Remaining}} if nobody looks
+          again. keep this tab open and it keeps resetting.{{end}}</span
+        >
+        <button id="copy-paste" class="btn-white" type="button">
+          copy text
+        </button>
+      </div>
+
+      <footer class="footer">
+        <a class="wordmark" href="/" aria-label="Idle Paste home"
+          ><img
+            class="mark"
+            src="/assets/icon.svg"
+            alt=""
+            width="30"
+            height="30"
+        /></a>
+        <span
+          >temporary by design. <a href="/docs">run your own</a> to keep it off
+          someone else's disk</span
+        >
+      </footer>
+    </main>
+  </body>
 </html>
